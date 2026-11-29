@@ -2,18 +2,6 @@
 
 このリポジトリはncaqが管理するインフラストラクチャをTerraformで管理するための設定です。
 
-## terraformのセットアップ
-
-```zsh
-terraform login
-```
-
-必要に応じてinitします。
-
-```zsh
-terraform init
-```
-
 ## 環境変数の定義
 
 `.env.sops`に暗号化してコミットしてあります。
@@ -25,7 +13,21 @@ direnvによって自動的に読み込まれるようになっています。
 sops --input-type dotenv --output-type dotenv .env.sops
 ```
 
-## 適用
+## Terraformの頻出コマンド
+
+### ログイン
+
+```zsh
+terraform login
+```
+
+### セットアップ
+
+プロバイダーの更新などの必要に応じてinitします。
+
+```zsh
+terraform init
+```
 
 ### 変更の確認
 
