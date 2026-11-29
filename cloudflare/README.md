@@ -41,3 +41,14 @@ Terraform変数はプレフィックス`TF_VAR_`を付けた環境変数で渡�
 - Zone:Zone
 - Zone:Zone WAF
 - Zone:zone_settings
+
+## Tunnelの認証情報の転送
+
+リポジトリのルートで以下を実行して、
+seminarのCloudflare Tunnelの認証情報ファイルを出力します。
+
+```zsh
+terraform output -raw tunnel_seminar_credentials|tee tunnel-seminar.json
+```
+
+適切なサーバに転送してください。

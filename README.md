@@ -45,13 +45,3 @@ terraform apply
 terraform state list
 terraform state show <resource_name>
 ```
-
-## 転送
-
-認証情報ファイルを出力します。
-
-```zsh
-terraform output -raw tunnel_seminar_credentials|tee tunnel-seminar.json
-```
-
-適切なサーバに転送してください。
