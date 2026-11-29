@@ -1,6 +1,6 @@
-# ncaq.net Infrastructure as Code
+# ncaq Infrastructure as Code
 
-このリポジトリは`ncaq.net`関連のインフラストラクチャをTerraformで管理するための設定です。
+このリポジトリはncaqが管理するインフラストラクチャをTerraformで管理するための設定です。
 
 ## terraformのセットアップ
 
