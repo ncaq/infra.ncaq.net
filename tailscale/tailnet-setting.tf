@@ -17,8 +17,12 @@ resource "tailscale_tailnet_settings" "this" {
   # 端末の鍵の既定の有効期限です。
   # 既存の端末は`device.tf`で個別に無期限にしているため、
   # これが効くのは新しい端末が参加してから`device.tf`に追加されるまでの間だけです。
-  devices_key_duration_days                   = 180
-  https_enabled                               = true
+  devices_key_duration_days      = 180
+  https_enabled                  = true
+  network_flow_logging_on        = false
+  posture_identity_collection_on = false
+  # 非推奨の`regional_routing_on`と同時には書けないので、こちらで経路選択を固定します。
+  route_selection                             = "active-passive-failover"
   users_approval_on                           = true
   users_role_allowed_to_join_external_tailnet = "admin"
 }
