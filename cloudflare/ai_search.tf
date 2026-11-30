@@ -6,8 +6,7 @@
 # ゾーンの各ホストの`/.well-known/search`はそのインスタンスが受ける。
 
 # アカウントの既定のAI Gateway。
-# 下のAI Searchのインスタンスの`ai_gateway_id`がこれを指している。
-# インスタンス側は既定値のままの属性を書かない方針なので、ここを参照していない。
+# 下のAI Searchのインスタンスが`ai_gateway_id`でこれを参照している。
 resource "cloudflare_ai_gateway" "default" {
   account_id = var.account_id
   id         = "default"
@@ -74,6 +73,11 @@ resource "cloudflare_ai_search_instance" "search_for_agents" {
   id         = "search-for-agents-${var.zone_id}"
 
   source = "https://ncaq.net"
+
+  # 既定のGatewayを指しているだけだが、依存関係をTerraformに教えるために参照する。
+  # Gatewayのブロックを消すとplanがエラーになり、
+  # Gatewayの`id`を変えるとこのインスタンスの更新もplanに出る。
+  ai_gateway_id = cloudflare_ai_gateway.default.id
 
   # 既定値のままの属性は基本的に書かない。
   # `source_params`と`indexing_options`は既定値のままだが、
