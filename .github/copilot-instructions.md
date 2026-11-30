@@ -40,6 +40,17 @@ nix-fast-buildコマンドで統合チェックを実行できます。
 nix-fast-build --option eval-cache false --no-link --skip-cached --no-nom
 ```
 
+# Terraform
+
+## movedやimportのブロックをPRに残さない
+
+`moved`や`import`などのstateを移すためのブロックは、
+コミットに含めても構いません。
+
+しかしそれらを残したままPRを出さないでください。
+stateはこのリポジトリの1か所だけなので、
+applyしてstateに反映したら消してからPRを出します。
+
 # リポジトリ構成
 
 Codex向けの`AGENTS.md`と、
