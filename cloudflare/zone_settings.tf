@@ -1,8 +1,14 @@
 # 非推奨のminify, mobile_redirect, tls_1_2_onlyと、
 # 一時的に切り替えるdevelopment_modeは含めない。
+#
+# `GET /zones/<ZONE_ID>/settings`の一覧に出ない設定もある。
+# 設定を洗い出す時は`GET /zones/<ZONE_ID>/settings/<SETTING_ID>`で個別にも確かめる。
 locals {
   zone_settings = {
-    "0rtt"                    = "off" # TLS 1.3の0-RTTで送られるearly dataはリプレイされうる。
+    "0rtt" = "off" # TLS 1.3の0-RTTで送られるearly dataはリプレイされうる。
+    aegis = {
+      enabled = false
+    }
     always_online             = "on"
     always_use_https          = "on"
     automatic_https_rewrites  = "off"
@@ -18,6 +24,8 @@ locals {
     edge_cache_ttl            = 7200
     email_obfuscation         = "off"
     filter_logs_to_cloudflare = "off"
+    fonts                     = "on"
+    h2_prioritization         = "off"
     hotlink_protection        = "off"
     http3                     = "on"
     ip_geolocation            = "off"
@@ -25,14 +33,19 @@ locals {
     log_to_cloudflare         = "on"
     max_upload                = 100
     min_tls_version           = "1.2" # TLS 1.0と1.1はRFC 8996で廃止されている。
-    opportunistic_encryption  = "on"
-    opportunistic_onion       = "on"
-    orange_to_orange          = "off"
-    pq_keyex                  = "on"
-    privacy_pass              = "on"
-    pseudo_ipv4               = "off"
-    replace_insecure_js       = "on"
-    rocket_loader             = "off"
+    nel = {
+      enabled = true
+    }
+    opportunistic_encryption = "on"
+    opportunistic_onion      = "on"
+    orange_to_orange         = "off"
+    origin_h2_max_streams    = 100
+    origin_max_http_version  = "2"
+    pq_keyex                 = "on"
+    privacy_pass             = "on"
+    pseudo_ipv4              = "off"
+    replace_insecure_js      = "on"
+    rocket_loader            = "off"
     # オンにするとAI Searchのインスタンスが自動作成される。詳細は`ai_search.tf`を参照。
     search_for_agents = "on"
     # HSTS Preloadの申請条件であるmax-age 1年以上、includeSubDomains、preloadを満たします。
@@ -54,6 +67,7 @@ locals {
     # WAFのカスタムルールで対象のパスを絞る。
     security_level      = "essentially_off"
     server_side_exclude = "off"
+    speed_brain         = "off"
     ssl                 = "strict"
     tls_1_3             = "on" # `zrt`は0-RTT込みの有効化なので、`on`に留める。
     tls_client_auth     = "off"
