@@ -54,10 +54,13 @@ resource "cloudflare_ruleset" "firewall_custom" {
     # 後ろに置いた`Authorization`が検査から外れうるので、
     # 切り詰められたリクエストは拒否する。
     # CIのリクエストのヘッダは数個なので切り詰められることは無い。
+    # 検査するのは先頭の`Authorization`だけなので、
+    # 2つ以上あるリクエストも拒否して、
+    # 下流が2つ目以降の値を使うかどうかに頼らない。
     {
       ref         = "niks3_private_jwt_only"
       description = "niks3-private.ncaq.netへはJWTの認証情報だけを通す"
-      expression  = "(http.host eq \"niks3-private.ncaq.net\" and (http.request.headers.truncated or (any(lower(http.request.headers.names[*])[*] eq \"authorization\") and not starts_with(http.request.headers[\"authorization\"][0], \"Bearer eyJ\") and not starts_with(http.request.headers[\"authorization\"][0], \"Basic bml4OmV5S\"))))"
+      expression  = "(http.host eq \"niks3-private.ncaq.net\" and (http.request.headers.truncated or len(http.request.headers[\"authorization\"]) > 1 or (any(lower(http.request.headers.names[*])[*] eq \"authorization\") and not starts_with(http.request.headers[\"authorization\"][0], \"Bearer eyJ\") and not starts_with(http.request.headers[\"authorization\"][0], \"Basic bml4OmV5S\"))))"
       action      = "block"
       enabled     = true
     },
