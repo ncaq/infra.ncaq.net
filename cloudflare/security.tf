@@ -60,7 +60,7 @@ resource "cloudflare_ruleset" "firewall_custom" {
     {
       ref         = "niks3_private_jwt_only"
       description = "niks3-private.ncaq.netへはJWTの認証情報だけを通す"
-      expression  = "(http.host eq \"niks3-private.ncaq.net\" and (http.request.headers.truncated or len(http.request.headers[\"authorization\"]) > 1 or (any(lower(http.request.headers.names[*])[*] eq \"authorization\") and not starts_with(http.request.headers[\"authorization\"][0], \"Bearer eyJ\") and not starts_with(http.request.headers[\"authorization\"][0], \"Basic bml4OmV5S\"))))"
+      expression  = "(lower(http.host) eq \"niks3-private.ncaq.net\" and (http.request.headers.truncated or len(http.request.headers[\"authorization\"]) > 1 or (any(lower(http.request.headers.names[*])[*] eq \"authorization\") and not starts_with(http.request.headers[\"authorization\"][0], \"Bearer eyJ\") and not starts_with(http.request.headers[\"authorization\"][0], \"Basic bml4OmV5S\"))))"
       action      = "block"
       enabled     = true
     },
