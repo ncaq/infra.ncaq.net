@@ -45,10 +45,14 @@ resource "cloudflare_ruleset" "firewall_custom" {
     #   netrcの`login`を`nix`にすることを前提にしている。
     # `Authorization`の無いリクエストは通し、
     # 認証の要るものはniks3が401を返す。
+    # ヘッダが多すぎると`http.request.headers`に全ては入らず、
+    # 後ろに置いた`Authorization`が検査から外れうるので、
+    # 切り詰められたリクエストは拒否する。
+    # CIのリクエストのヘッダは数個なので切り詰められることは無い。
     {
       ref         = "niks3_private_jwt_only"
       description = "niks3-private.ncaq.netへはJWTの認証情報だけを通す"
-      expression  = "(http.host eq \"niks3-private.ncaq.net\" and any(lower(http.request.headers.names[*])[*] eq \"authorization\") and not starts_with(http.request.headers[\"authorization\"][0], \"Bearer eyJ\") and not starts_with(http.request.headers[\"authorization\"][0], \"Basic bml4OmV5S\"))"
+      expression  = "(http.host eq \"niks3-private.ncaq.net\" and (http.request.headers.truncated or (any(lower(http.request.headers.names[*])[*] eq \"authorization\") and not starts_with(http.request.headers[\"authorization\"][0], \"Bearer eyJ\") and not starts_with(http.request.headers[\"authorization\"][0], \"Basic bml4OmV5S\"))))"
       action      = "block"
       enabled     = true
     },
