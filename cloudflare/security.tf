@@ -43,6 +43,11 @@ resource "cloudflare_ruleset" "firewall_custom" {
     # - `Bearer eyJ`: niks3のクライアントのpush
     # - `Basic bml4OmV5S`: Nixがnetrcから送るBasic認証で、`nix:eyJ`をbase64にした先頭。
     #   netrcの`login`を`nix`にすることを前提にしている。
+    #   9文字目の`S`はパスワードの3文字目の上位6bitしか表さないので、
+    #   実際には`nix:ey[H-K]`を通す。
+    #   JWTの4文字目は発行元で変わるので、接頭辞はこれ以上伸ばさない。
+    # 静的トークンが`ey`で始まるとすり抜けるので、
+    # 作り直す時は先頭が`ey`でないことを確かめる。
     # `Authorization`の無いリクエストは通し、
     # 認証の要るものはniks3が401を返す。
     # ヘッダが多すぎると`http.request.headers`に全ては入らず、
