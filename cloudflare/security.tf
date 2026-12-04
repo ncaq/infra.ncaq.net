@@ -33,6 +33,25 @@ resource "cloudflare_ruleset" "firewall_custom" {
       action      = "managed_challenge"
       enabled     = true
     },
+    # niks3-private.ncaq.netはprivateリポジトリのGitHub ActionsがOIDCのJWTで読み書きするための入口。
+    # niks3の静的なAPIトークンは全権限を持ち、
+    # tailnetの全ての端末に置いているので、
+    # 漏れてもtailnetの中からしか使えないようにここで拒否する。
+    # JWTはヘッダが`{"`で始まるのでbase64urlでは`eyJ`で始まる。
+    # 以下の2つの形だけを通す許可リストにして、
+    # 大文字小文字や空白を変えた形も通さない。
+    # - `Bearer eyJ`: niks3のクライアントのpush
+    # - `Basic bml4OmV5S`: Nixがnetrcから送るBasic認証で、`nix:eyJ`をbase64にした先頭。
+    #   netrcの`login`を`nix`にすることを前提にしている。
+    # `Authorization`の無いリクエストは通し、
+    # 認証の要るものはniks3が401を返す。
+    {
+      ref         = "niks3_private_jwt_only"
+      description = "niks3-private.ncaq.netへはJWTの認証情報だけを通す"
+      expression  = "(http.host eq \"niks3-private.ncaq.net\" and any(lower(http.request.headers.names[*])[*] eq \"authorization\") and not starts_with(http.request.headers[\"authorization\"][0], \"Bearer eyJ\") and not starts_with(http.request.headers[\"authorization\"][0], \"Basic bml4OmV5S\"))"
+      action      = "block"
+      enabled     = true
+    },
   ]
 }
 
