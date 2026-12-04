@@ -82,7 +82,11 @@ resource "tailscale_service" "open_webui" {
   ports = local.service_ports
 }
 
-# tailnet専用のNixバイナリキャッシュniks3-privateへ安定したMagicDNS名とTailVIPを割り当てます。
+# Nixバイナリキャッシュniks3-privateへ、tailnetの端末向けの安定したMagicDNS名とTailVIPを割り当てます。
+# privateリポジトリのGitHub Actions向けに、
+# Cloudflare Tunnel経由の`niks3-private.ncaq.net`でインターネットにも公開しています(`cloudflare/seminar.tf`)。
+# どちらの入口でもreadとwriteの両方にniks3自身の認証が要ります。
+# tailnetの端末はAPIトークンを、GitHub ActionsはOIDCのトークンを使います。
 # 公開するのは常時起動のseminarだけなのでService名にホスト名は入れません。
 resource "tailscale_service" "niks3_private" {
   name  = "svc:niks3-private"

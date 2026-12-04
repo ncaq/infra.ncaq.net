@@ -21,6 +21,7 @@ locals {
     "forgejo",
     "garage",
     "mcp-nixos",
+    "niks3-private",
     "niks3-public",
   ])
 }
