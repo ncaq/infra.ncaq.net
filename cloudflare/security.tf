@@ -19,6 +19,18 @@ resource "cloudflare_leaked_credential_check" "ncaq_net" {
   enabled = true
 }
 
+locals {
+  # niks3-private.ncaq.net向けのリクエストかどうかの判定。
+  # WAFのルールと`cache_rules.tf`のCache Ruleで同じものを使い、片方だけ外れないようにする。
+  # `Host`には大文字やポートや末尾のドットが付きうるが、
+  # エッジがそれを正規化するかは確かめられないので、
+  # 小文字にしてから前方一致で判定する。
+  # 前方一致で余分に当たる`niks3-private.ncaq.net.example`のようなホストは、
+  # このゾーンには来ないかTunnelで404になるので、
+  # 余分に拒否やキャッシュの除外をしても安全側に倒れる。
+  niks3_private_host_expression = "starts_with(lower(http.host), \"niks3-private.ncaq.net\")"
+}
+
 resource "cloudflare_ruleset" "firewall_custom" {
   zone_id = var.zone_id
   name    = "firewall custom"
@@ -60,7 +72,7 @@ resource "cloudflare_ruleset" "firewall_custom" {
     {
       ref         = "niks3_private_jwt_only"
       description = "niks3-private.ncaq.netへはJWTの認証情報だけを通す"
-      expression  = "(lower(http.host) eq \"niks3-private.ncaq.net\" and (http.request.headers.truncated or len(http.request.headers[\"authorization\"]) > 1 or (any(lower(http.request.headers.names[*])[*] eq \"authorization\") and not starts_with(http.request.headers[\"authorization\"][0], \"Bearer eyJ\") and not starts_with(http.request.headers[\"authorization\"][0], \"Basic bml4OmV5S\"))))"
+      expression  = "(${local.niks3_private_host_expression} and (http.request.headers.truncated or len(http.request.headers[\"authorization\"]) > 1 or (any(lower(http.request.headers.names[*])[*] eq \"authorization\") and not starts_with(http.request.headers[\"authorization\"][0], \"Bearer eyJ\") and not starts_with(http.request.headers[\"authorization\"][0], \"Basic bml4OmV5S\"))))"
       action      = "block"
       enabled     = true
     },

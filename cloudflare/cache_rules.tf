@@ -28,7 +28,7 @@ resource "cloudflare_ruleset" "cache_settings" {
     {
       ref         = "niks3_private_bypass_cache"
       description = "niks3-private.ncaq.netはキャッシュしない"
-      expression  = "(lower(http.host) eq \"niks3-private.ncaq.net\")"
+      expression  = "(${local.niks3_private_host_expression})"
       action      = "set_cache_settings"
       action_parameters = {
         cache = false
