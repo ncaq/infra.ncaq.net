@@ -18,6 +18,36 @@ resource "cloudflare_ruleset" "cache_settings" {
       }
       enabled = true
     },
+    # niks3-public.ncaq.netのNARは、
+    # 匿名で読めてファイルハッシュが名前なので内容が変わらない。
+    # `.nar.zst`の`zst`は既定でキャッシュ対象の拡張子だが、
+    # niks3が`Cache-Control`を付けないので既定では2時間しかエッジに残らない。
+    # 成功した応答だけを長く残して、自宅の回線の上りを使う回数を減らす。
+    # 404などは既定の短いTTLに任せる。
+    # 512MBを超えるNARはプランの上限でキャッシュされずオリジンに届く。
+    # narinfoなどの他のパスは内容が変わりうるので対象にしない。
+    {
+      ref         = "niks3_public_nar_cache"
+      description = "niks3-public.ncaq.netのNARを長くキャッシュする"
+      expression  = "(http.host eq \"niks3-public.ncaq.net\" and starts_with(http.request.uri.path, \"/nar/\"))"
+      action      = "set_cache_settings"
+      action_parameters = {
+        cache = true
+        edge_ttl = {
+          mode = "respect_origin"
+          status_code_ttl = [
+            {
+              status_code_range = {
+                from = 200
+                to   = 299
+              }
+              value = 31536000
+            },
+          ]
+        }
+      }
+      enabled = true
+    },
     # niks3-private.ncaq.netはprivateリポジトリの成果物を認証付きで配るので、
     # エッジのキャッシュに載せない。
     # キャッシュキーはリクエストの認証を区別しないので、
