@@ -56,7 +56,7 @@ resource "cloudflare_dns_record" "txt_dmarc" {
 
 resource "cloudflare_dns_record" "txt_dkim_resend" {
   zone_id = var.zone_id
-  name    = "resend._domainkey"
+  name    = "resend._domainkey.ncaq.net"
   type    = "TXT"
   content = "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDhvirIaSsC/w599eQYBCubrI9d9HoZoc5BlVZ2zlDqUk8QNy49OMZPxLvtA7D9P1e3Mz2m1/un9VYd0z3CG0CPmnrwcwccYNOM9NFB9eKTHxLsvdiRAwhGEp0XQ6bZUmu1VhwVpDqO7cmQ4m/6nS2retFjPQ74IKJ4R1OHOSbfEQIDAQAB"
   ttl     = 1
@@ -64,7 +64,7 @@ resource "cloudflare_dns_record" "txt_dkim_resend" {
 
 resource "cloudflare_dns_record" "mx_amazonses" {
   zone_id  = var.zone_id
-  name     = "send"
+  name     = "send.ncaq.net"
   type     = "MX"
   content  = "feedback-smtp.ap-northeast-1.amazonses.com"
   ttl      = 1
@@ -83,7 +83,7 @@ resource "cloudflare_dns_record" "txt_spf_root" {
 
 resource "cloudflare_dns_record" "txt_spf_send" {
   zone_id = var.zone_id
-  name    = "send"
+  name    = "send.ncaq.net"
   type    = "TXT"
   content = "v=spf1 include:amazonses.com -all"
   ttl     = 1
@@ -96,7 +96,7 @@ resource "cloudflare_dns_record" "txt_spf_send" {
 # `send`のレコードも残す必要がある。
 resource "cloudflare_dns_record" "cname_resend_forge" {
   zone_id = var.zone_id
-  name    = "mail"
+  name    = "mail.ncaq.net"
   type    = "CNAME"
   content = "send.forge.rmta.net"
   proxied = false
