@@ -12,11 +12,6 @@ resource "cloudflare_pages_project" "ncaq_net" {
       preview_deployment_setting     = "none"
     }
   }
-
-  deployment_configs = {
-    preview    = {}
-    production = {}
-  }
 }
 
 resource "cloudflare_pages_domain" "ncaq_net_apex" {
@@ -38,11 +33,6 @@ resource "cloudflare_pages_project" "www_ncaq_net" {
   account_id        = var.account_id
   name              = "www-ncaq-net"
   production_branch = "master"
-
-  deployment_configs = {
-    preview    = {}
-    production = {}
-  }
 }
 
 resource "cloudflare_pages_domain" "www_ncaq_net_www" {
