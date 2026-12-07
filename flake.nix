@@ -72,8 +72,6 @@
                   name = "terraform-validate";
                   runtimeInputs = [ pkgs.terraform ];
                   text = ''
-                    #!/usr/bin/env bash
-                    set -euo pipefail
                     cd "$(git rev-parse --show-toplevel)"
                     terraform init -backend=false -lockfile=readonly
                     terraform validate
