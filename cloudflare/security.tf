@@ -28,7 +28,7 @@ locals {
   # 前方一致で余分に当たる`niks3-private.ncaq.net.example`のようなホストは、
   # このゾーンには来ないかTunnelで404になるので、
   # 余分に拒否やキャッシュの除外をしても安全側に倒れる。
-  niks3_private_host_expression = "starts_with(lower(http.host), \"niks3-private.ncaq.net\")"
+  niks3_private_host_expression = "starts_with(lower(http.host), \"${cloudflare_dns_record.seminar_tunnel["niks3-private"].name}\")"
 }
 
 resource "cloudflare_ruleset" "firewall_custom" {

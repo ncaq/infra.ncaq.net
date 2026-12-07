@@ -19,7 +19,7 @@ resource "cloudflare_ruleset" "rate_limit" {
     {
       ref         = "mcp_nixos"
       description = "mcp-nixos.ncaq.net flood protection"
-      expression  = "(http.host eq \"mcp-nixos.ncaq.net\")"
+      expression  = "(http.host eq \"${cloudflare_dns_record.seminar_tunnel["mcp-nixos"].name}\")"
       action      = "block"
       enabled     = true
       ratelimit = {
