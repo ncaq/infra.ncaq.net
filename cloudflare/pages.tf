@@ -22,7 +22,7 @@ resource "cloudflare_pages_domain" "ncaq_net_apex" {
 
 resource "cloudflare_dns_record" "root" {
   zone_id = cloudflare_zone.ncaq_net.id
-  name    = "ncaq.net"
+  name    = cloudflare_pages_domain.ncaq_net_apex.name
   type    = "CNAME"
   content = cloudflare_pages_project.ncaq_net.subdomain
   proxied = true
@@ -43,7 +43,7 @@ resource "cloudflare_pages_domain" "www_ncaq_net_www" {
 
 resource "cloudflare_dns_record" "www" {
   zone_id = cloudflare_zone.ncaq_net.id
-  name    = "www.ncaq.net"
+  name    = cloudflare_pages_domain.www_ncaq_net_www.name
   type    = "CNAME"
   content = cloudflare_pages_project.www_ncaq_net.subdomain
   proxied = true
