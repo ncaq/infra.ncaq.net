@@ -8,7 +8,7 @@
 # アカウントの既定のAI Gateway。
 # 下のAI Searchのインスタンスが`ai_gateway_id`でこれを参照している。
 resource "cloudflare_ai_gateway" "default" {
-  account_id = var.account_id
+  account_id = cloudflare_account.ncaq.id
   id         = "default"
 
   # Gatewayへのリクエストに認証を要求する。
@@ -31,7 +31,7 @@ resource "cloudflare_ai_gateway" "default" {
 # Search for Agentsはdefaultのnamespaceを要求する。
 # namespace単位の公開エンドポイントは使わないので無効にしておく。
 resource "cloudflare_ai_search_namespace" "default" {
-  account_id = var.account_id
+  account_id = cloudflare_account.ncaq.id
   name       = "default"
 
   public_endpoint_params = {
@@ -68,9 +68,9 @@ resource "cloudflare_ai_search_namespace" "default" {
 # 書き戻した後は、以下でインスタンスが引けることを確かめる。
 # GET /accounts/<ACCOUNT_ID>/ai-search/instances?hostname=ncaq.net
 resource "cloudflare_ai_search_instance" "search_for_agents" {
-  account_id = var.account_id
+  account_id = cloudflare_account.ncaq.id
   namespace  = cloudflare_ai_search_namespace.default.name
-  id         = "search-for-agents-${var.zone_id}"
+  id         = "search-for-agents-${cloudflare_zone.ncaq_net.id}"
 
   source = "https://ncaq.net"
 

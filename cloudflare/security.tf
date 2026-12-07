@@ -1,5 +1,5 @@
 resource "cloudflare_bot_management" "ncaq_net" {
-  zone_id                 = var.zone_id
+  zone_id                 = cloudflare_zone.ncaq_net.id
   ai_bots_protection      = "disabled"
   ai_training             = "disabled"
   ai_user                 = "disabled"
@@ -15,7 +15,7 @@ resource "cloudflare_bot_management" "ncaq_net" {
 # 漏洩済みの資格情報でのログイン試行を検出する。
 # 検出だけでは何も起きないため、下のカスタムルールでチャレンジを出す。
 resource "cloudflare_leaked_credential_check" "ncaq_net" {
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   enabled = true
 }
 
@@ -32,7 +32,7 @@ locals {
 }
 
 resource "cloudflare_ruleset" "firewall_custom" {
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   name    = "firewall custom"
   kind    = "zone"
   phase   = "http_request_firewall_custom"
@@ -80,7 +80,7 @@ resource "cloudflare_ruleset" "firewall_custom" {
 }
 
 resource "cloudflare_managed_transforms" "ncaq_net" {
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   managed_request_headers = [
     { id = "add_client_certificate_headers", enabled = false },
     { id = "add_visitor_location_headers", enabled = false },

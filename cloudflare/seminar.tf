@@ -1,5 +1,5 @@
 resource "cloudflare_zero_trust_tunnel_cloudflared" "seminar" {
-  account_id    = var.account_id
+  account_id    = cloudflare_account.ncaq.id
   name          = "seminar"
   config_src    = "local"
   tunnel_secret = base64encode(random_password.seminar.result)
@@ -29,7 +29,7 @@ locals {
 resource "cloudflare_dns_record" "seminar_tunnel" {
   for_each = local.seminar_tunnel_hostnames
 
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   name    = "${each.key}.ncaq.net"
   type    = "CNAME"
   content = "${cloudflare_zero_trust_tunnel_cloudflared.seminar.id}.cfargotunnel.com"
@@ -48,7 +48,7 @@ resource "cloudflare_dns_record" "seminar_tunnel" {
 # IPアドレスを指定しています。
 # TailscaleのIPアドレスは公開しても問題ないため`proxied = false`。
 resource "cloudflare_dns_record" "forgejo_ssh_v4" {
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   name    = "ssh.forgejo.ncaq.net"
   type    = "A"
   content = var.seminar_tailscale_ipv4
@@ -57,7 +57,7 @@ resource "cloudflare_dns_record" "forgejo_ssh_v4" {
 }
 
 resource "cloudflare_dns_record" "forgejo_ssh_v6" {
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   name    = "ssh.forgejo.ncaq.net"
   type    = "AAAA"
   content = var.seminar_tailscale_ipv6

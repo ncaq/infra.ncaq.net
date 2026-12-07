@@ -11,11 +11,5 @@ resource "cloudflare_account" "ncaq" {
 
   lifecycle {
     prevent_destroy = true
-
-    # 他のリソースはvar.account_idを参照するので、取り違えると別のアカウントに適用されてしまう。
-    postcondition {
-      condition     = self.id == var.account_id
-      error_message = "var.account_idがこのアカウントのIDと一致しません。"
-    }
   }
 }

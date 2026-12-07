@@ -8,7 +8,7 @@
 #
 # 既定ではオフなので、ダッシュボードの操作で無効化されたことに気づけるよう明示する。
 resource "cloudflare_ct_alerting" "ncaq_net" {
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   enabled = true
   emails  = [local.notification_email]
 }

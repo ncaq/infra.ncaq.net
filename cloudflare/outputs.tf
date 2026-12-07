@@ -1,6 +1,6 @@
 output "tunnel_seminar_credentials" {
   value = jsonencode({
-    AccountTag   = var.account_id
+    AccountTag   = cloudflare_account.ncaq.id
     TunnelSecret = base64encode(random_password.seminar.result)
     TunnelID     = cloudflare_zero_trust_tunnel_cloudflared.seminar.id
     Endpoint     = ""

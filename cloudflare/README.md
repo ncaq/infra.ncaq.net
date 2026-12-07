@@ -8,15 +8,8 @@
 [Cloudflareダッシュボード](https://dash.cloudflare.com/profile/api-tokens)
 から作成できます。
 
-Terraform変数はプレフィックス`TF_VAR_`を付けた環境変数で渡します。
-以下の環境変数を設定してください。
-
-- `TF_VAR_zone_id`
-- `TF_VAR_account_id`
-
-これらは、
-[Cloudflareダッシュボード](https://dash.cloudflare.com/)
-のドメイン概要ページから確認できます。
+ゾーンとアカウントのIDは変数で渡さず、
+`cloudflare_zone`と`cloudflare_account`のリソースから参照します。
 
 ## Tunnelの認証情報の転送
 

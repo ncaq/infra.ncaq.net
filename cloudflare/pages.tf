@@ -1,5 +1,5 @@
 resource "cloudflare_pages_project" "ncaq_net" {
-  account_id        = var.account_id
+  account_id        = cloudflare_account.ncaq.id
   name              = "ncaq-net"
   production_branch = "master"
 
@@ -15,13 +15,13 @@ resource "cloudflare_pages_project" "ncaq_net" {
 }
 
 resource "cloudflare_pages_domain" "ncaq_net_apex" {
-  account_id   = var.account_id
+  account_id   = cloudflare_account.ncaq.id
   project_name = cloudflare_pages_project.ncaq_net.name
   name         = "ncaq.net"
 }
 
 resource "cloudflare_dns_record" "root" {
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   name    = "ncaq.net"
   type    = "CNAME"
   content = cloudflare_pages_project.ncaq_net.subdomain
@@ -30,19 +30,19 @@ resource "cloudflare_dns_record" "root" {
 }
 
 resource "cloudflare_pages_project" "www_ncaq_net" {
-  account_id        = var.account_id
+  account_id        = cloudflare_account.ncaq.id
   name              = "www-ncaq-net"
   production_branch = "master"
 }
 
 resource "cloudflare_pages_domain" "www_ncaq_net_www" {
-  account_id   = var.account_id
+  account_id   = cloudflare_account.ncaq.id
   project_name = cloudflare_pages_project.www_ncaq_net.name
   name         = "www.ncaq.net"
 }
 
 resource "cloudflare_dns_record" "www" {
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   name    = "www.ncaq.net"
   type    = "CNAME"
   content = cloudflare_pages_project.www_ncaq_net.subdomain

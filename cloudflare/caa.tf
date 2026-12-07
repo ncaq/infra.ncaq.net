@@ -29,7 +29,7 @@ locals {
 resource "cloudflare_dns_record" "caa_issue" {
   for_each = local.caa_issue_records
 
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   name    = "ncaq.net"
   type    = "CAA"
   data = {
@@ -42,7 +42,7 @@ resource "cloudflare_dns_record" "caa_issue" {
 
 # CAAに違反する発行要求があった時にCAから通知を受け取る。
 resource "cloudflare_dns_record" "caa_iodef" {
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   name    = "ncaq.net"
   type    = "CAA"
   data = {

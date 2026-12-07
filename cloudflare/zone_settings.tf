@@ -80,7 +80,7 @@ locals {
 resource "cloudflare_zone_setting" "ncaq_net" {
   for_each = local.zone_settings
 
-  zone_id    = var.zone_id
+  zone_id    = cloudflare_zone.ncaq_net.id
   setting_id = each.key
   value      = each.value
 }

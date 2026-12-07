@@ -1,18 +1,18 @@
 # Email Routingの有効化。
 resource "cloudflare_email_routing_settings" "ncaq_net" {
-  zone_id            = var.zone_id
+  zone_id            = cloudflare_zone.ncaq_net.id
   support_subaddress = false
 }
 
 # Email Routing宛先アドレス
 resource "cloudflare_email_routing_address" "gmail" {
-  account_id = var.account_id
+  account_id = cloudflare_account.ncaq.id
   email      = "ncaq.net@gmail.com"
 }
 
 # 全メール転送ルール
 resource "cloudflare_email_routing_catch_all" "catch_all" {
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   name    = "Catch all"
   enabled = true
 
@@ -34,7 +34,7 @@ resource "cloudflare_email_routing_catch_all" "catch_all" {
 # Cloudflareが所有する読み取り専用のレコードなので、
 # 個別のcloudflare_dns_recordとしては持たない。
 resource "cloudflare_email_routing_dns" "ncaq_net" {
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
 }
 
 # 認証
@@ -47,7 +47,7 @@ resource "cloudflare_email_routing_dns" "ncaq_net" {
 # quarantineではなくrejectで弾く。
 # レポートはCloudflareのDMARC Managementに集約している。
 resource "cloudflare_dns_record" "txt_dmarc" {
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   name    = "_dmarc.ncaq.net"
   type    = "TXT"
   content = "v=DMARC1; p=reject; rua=mailto:9ebd3e36b8184ac595e59834e3c55330@dmarc-reports.cloudflare.net"
@@ -55,7 +55,7 @@ resource "cloudflare_dns_record" "txt_dmarc" {
 }
 
 resource "cloudflare_dns_record" "txt_dkim_resend" {
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   name    = "resend._domainkey.ncaq.net"
   type    = "TXT"
   content = "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDhvirIaSsC/w599eQYBCubrI9d9HoZoc5BlVZ2zlDqUk8QNy49OMZPxLvtA7D9P1e3Mz2m1/un9VYd0z3CG0CPmnrwcwccYNOM9NFB9eKTHxLsvdiRAwhGEp0XQ6bZUmu1VhwVpDqO7cmQ4m/6nS2retFjPQ74IKJ4R1OHOSbfEQIDAQAB"
@@ -63,7 +63,7 @@ resource "cloudflare_dns_record" "txt_dkim_resend" {
 }
 
 resource "cloudflare_dns_record" "mx_amazonses" {
-  zone_id  = var.zone_id
+  zone_id  = cloudflare_zone.ncaq_net.id
   name     = "send.ncaq.net"
   type     = "MX"
   content  = "feedback-smtp.ap-northeast-1.amazonses.com"
@@ -74,7 +74,7 @@ resource "cloudflare_dns_record" "mx_amazonses" {
 # `_spf.mx.cloudflare.net`はCloudflare Email Routingの転送に必要。
 # `-all`なので、includeを消すとその経路のメールは全て拒否される。
 resource "cloudflare_dns_record" "txt_spf_root" {
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   name    = "ncaq.net"
   type    = "TXT"
   content = "v=spf1 include:_spf.mx.cloudflare.net include:amazonses.com -all"
@@ -82,7 +82,7 @@ resource "cloudflare_dns_record" "txt_spf_root" {
 }
 
 resource "cloudflare_dns_record" "txt_spf_send" {
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   name    = "send.ncaq.net"
   type    = "TXT"
   content = "v=spf1 include:amazonses.com -all"
@@ -95,7 +95,7 @@ resource "cloudflare_dns_record" "txt_spf_send" {
 # Forgeを有効にしてもSESからの送信は残るので、
 # `send`のレコードも残す必要がある。
 resource "cloudflare_dns_record" "cname_resend_forge" {
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   name    = "mail.ncaq.net"
   type    = "CNAME"
   content = "send.forge.rmta.net"
@@ -105,7 +105,7 @@ resource "cloudflare_dns_record" "cname_resend_forge" {
 
 # クライアント向けヒント
 resource "cloudflare_dns_record" "srv_imap" {
-  zone_id  = var.zone_id
+  zone_id  = cloudflare_zone.ncaq_net.id
   name     = "_imap._tls.ncaq.net"
   type     = "SRV"
   priority = 1
@@ -119,7 +119,7 @@ resource "cloudflare_dns_record" "srv_imap" {
 }
 
 resource "cloudflare_dns_record" "srv_smtp" {
-  zone_id  = var.zone_id
+  zone_id  = cloudflare_zone.ncaq_net.id
   name     = "_submission._tcp.ncaq.net"
   type     = "SRV"
   priority = 1

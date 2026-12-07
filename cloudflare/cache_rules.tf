@@ -1,5 +1,5 @@
 resource "cloudflare_ruleset" "cache_settings" {
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   name    = "cache settings"
   kind    = "zone"
   phase   = "http_request_cache_settings"

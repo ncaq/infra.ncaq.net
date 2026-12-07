@@ -3,7 +3,7 @@ locals {
 }
 
 resource "cloudflare_notification_policy" "passive_origin_monitoring" {
-  account_id  = var.account_id
+  account_id  = cloudflare_account.ncaq.id
   name        = "Passive Origin Monitoring"
   description = "Receive an email when your origin becomes unreachable"
   enabled     = true
@@ -15,7 +15,7 @@ resource "cloudflare_notification_policy" "passive_origin_monitoring" {
 
 # Universal SSLの更新に失敗すると全ホストのHTTPSが切れる。
 resource "cloudflare_notification_policy" "universal_ssl" {
-  account_id  = var.account_id
+  account_id  = cloudflare_account.ncaq.id
   name        = "Universal SSL"
   description = "Universal SSL証明書の検証、発行、更新、失効をメールで通知する"
   enabled     = true
@@ -27,7 +27,7 @@ resource "cloudflare_notification_policy" "universal_ssl" {
 
 # 緩和はCloudflareが自動で行うが、攻撃を受けたこと自体に気づけるようにする。
 resource "cloudflare_notification_policy" "dos_attack_l7" {
-  account_id  = var.account_id
+  account_id  = cloudflare_account.ncaq.id
   name        = "HTTP DDoS Attack"
   description = "HTTP DDoS攻撃を検出して緩和した時にメールで通知する"
   enabled     = true
@@ -38,7 +38,7 @@ resource "cloudflare_notification_policy" "dos_attack_l7" {
 }
 
 resource "cloudflare_notification_policy" "web_analytics_metrics_update" {
-  account_id  = var.account_id
+  account_id  = cloudflare_account.ncaq.id
   name        = "Default Web Analytics Metrics Update"
   description = "Default Web Analytics Metrics Update"
   enabled     = true

@@ -5,6 +5,6 @@
 # レジストラ側のDSレコードはTerraformの管理外。
 # ダッシュボードの操作などで無効化されてしまったことに気づけるよう明示する。
 resource "cloudflare_zone_dnssec" "ncaq_net" {
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   status  = "active"
 }
