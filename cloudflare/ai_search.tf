@@ -29,21 +29,72 @@ resource "cloudflare_ai_gateway" "default" {
 }
 
 # Search for Agentsはdefaultのnamespaceを要求する。
-# namespace単位の公開エンドポイントは使わないので無効にしておく。
+#
+# namespace単位の公開エンドポイントで、
+# アカウントのAI Searchのインスタンスをまとめて1つのURLから検索できるようにする。
+# https://developers.cloudflare.com/ai-search/configuration/retrieval/public-endpoint/namespace/
+#
+# 既定のホスト名は`<public_endpoint_id>.search.ai.cloudflare.com`で、
+# `custom_domains`に書いたホスト名でも応答する。
+# 認証は無いので、URLを知っていれば誰でもインデックスの中身を検索できる。
 resource "cloudflare_ai_search_namespace" "default" {
   account_id = cloudflare_account.ncaq.id
   name       = "default"
 
+  # APIはこのオブジェクトを更新のたびに丸ごと置き換え、送らなかった項目は既定値に戻す。
   public_endpoint_params = {
-    enabled = false
-    # 以下の2つは省略すると、API側に残っている値を消す差分が出る。
-    custom_domains = []
+    enabled = true
+
+    # 検索の対象にするインスタンスの許可リストで、上限は10個。
+    # 空だと全てのリクエストが404になる。
+    # インスタンスを足した時はここにも足す。
+    instances_allowed = [cloudflare_ai_search_instance.search_for_agents.id]
+
+    # 1つのnamespaceに付けられるカスタムドメインは1つだけ。
+    # 省略するとAPI側に残っている値を消す差分が出る。
+    custom_domains = ["search-for-agents.${cloudflare_zone.ncaq_net.name}"]
+
+    # `/chat/completions`の回答の生成はAI Searchの料金に含まれず、
+    # アカウントやAI Gatewayでの利用として別に扱われる。
+    # https://developers.cloudflare.com/changelog/post/2026-10-01-ai-search-generally-available/
+    # 認証の無い公開エンドポイントでその利用を他人にさせないように無効にする。
+    # `/search`と`/mcp`は既定のまま有効。
+    chat_completions_endpoint = {
+      disabled = true
+    }
+
+    # MCPの`search`ツールの説明で、エージェントがこのツールを使うかどうかの判断材料になる。
+    # 今のインデックスは`www.ncaq.net`だけだが、
+    # 今後サブドメインを足しても書き直さずに済むように、ncaq.net全体の説明にしておく。
+    mcp = {
+      description = join(" ", [
+        "Search ncaq's personal websites on ncaq.net and its subdomains.",
+        "Content is mostly in Japanese and covers a wide range of ncaq's interests, not only technology.",
+        "Returns matching excerpts with each page's URL and title.",
+      ])
+    }
+
+    # このnamespaceで有効な全てのエンドポイントの合計に掛かる。
+    # 省略するとAPI側に残っている値を消す差分が出る。
     rate_limit = {
       requests  = 100
       period_ms = 60000
       technique = "sliding"
     }
   }
+}
+
+# namespaceの公開エンドポイントのカスタムドメイン。
+# AI Searchは要求されたホスト名で振り分けるので、CNAMEは既定のホスト名へ向ける。
+# proxiedにしておくと、このゾーンのWAFなどを手前に挟める。
+# https://developers.cloudflare.com/ai-search/configuration/retrieval/public-endpoint/custom-domains/
+resource "cloudflare_dns_record" "ai_search_public_endpoint" {
+  zone_id = cloudflare_zone.ncaq_net.id
+  name    = one(cloudflare_ai_search_namespace.default.public_endpoint_params.custom_domains)
+  type    = "CNAME"
+  content = "${cloudflare_ai_search_namespace.default.public_endpoint_id}.search.ai.cloudflare.com"
+  proxied = true
+  ttl     = 1
 }
 
 # Search for Agentsをオンにした時に自動作成されたインスタンス。
@@ -69,8 +120,11 @@ resource "cloudflare_ai_search_namespace" "default" {
 # GET /accounts/<ACCOUNT_ID>/ai-search/instances?hostname=ncaq.net
 resource "cloudflare_ai_search_instance" "search_for_agents" {
   account_id = cloudflare_account.ncaq.id
-  namespace  = cloudflare_ai_search_namespace.default.name
-  id         = "search-for-agents-${cloudflare_zone.ncaq_net.id}"
+  # namespaceの`instances_allowed`がこのインスタンスを参照するので、
+  # こちらからnamespaceを参照すると循環参照になる。
+  # インスタンスを作ってから許可リストに入れる順序を守るために、こちらは名前を直接書く。
+  namespace = "default"
+  id        = "search-for-agents-${cloudflare_zone.ncaq_net.id}"
 
   source = "https://ncaq.net"
 
