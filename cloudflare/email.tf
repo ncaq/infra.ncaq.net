@@ -54,21 +54,22 @@ resource "cloudflare_dns_record" "txt_dmarc" {
   ttl     = 1
 }
 
+# DKIMとSESのReturn-Path用のMXは、Resendのドメインが返す値をそのまま使う。
 resource "cloudflare_dns_record" "txt_dkim_resend" {
   zone_id = cloudflare_zone.ncaq_net.id
-  name    = "resend._domainkey.ncaq.net"
+  name    = "${var.resend_dkim_record.name}.ncaq.net"
   type    = "TXT"
-  content = "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDhvirIaSsC/w599eQYBCubrI9d9HoZoc5BlVZ2zlDqUk8QNy49OMZPxLvtA7D9P1e3Mz2m1/un9VYd0z3CG0CPmnrwcwccYNOM9NFB9eKTHxLsvdiRAwhGEp0XQ6bZUmu1VhwVpDqO7cmQ4m/6nS2retFjPQ74IKJ4R1OHOSbfEQIDAQAB"
+  content = var.resend_dkim_record.value
   ttl     = 1
 }
 
 resource "cloudflare_dns_record" "mx_amazonses" {
   zone_id  = cloudflare_zone.ncaq_net.id
-  name     = "send.ncaq.net"
+  name     = "${var.resend_spf_mx_record.name}.ncaq.net"
   type     = "MX"
-  content  = "feedback-smtp.ap-northeast-1.amazonses.com"
+  content  = var.resend_spf_mx_record.value
   ttl      = 1
-  priority = 10
+  priority = tonumber(var.resend_spf_mx_record.priority)
 }
 
 # `_spf.mx.cloudflare.net`はCloudflare Email Routingの転送に必要。
@@ -81,6 +82,8 @@ resource "cloudflare_dns_record" "txt_spf_root" {
   ttl     = 1
 }
 
+# Resendのドメインはこのレコードの値として`~all`を返すが、
+# 上に書いた通り正規の送信経路以外は拒否するので`-all`にしていて、Resendの値は参照しない。
 resource "cloudflare_dns_record" "txt_spf_send" {
   zone_id = cloudflare_zone.ncaq_net.id
   name    = "send.ncaq.net"
