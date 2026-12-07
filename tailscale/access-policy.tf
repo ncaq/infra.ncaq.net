@@ -1,11 +1,4 @@
 resource "tailscale_acl" "this" {
-  depends_on = [
-    tailscale_service.comfyui,
-    tailscale_service.ollama,
-    tailscale_service.open_webui,
-    tailscale_service.niks3_private,
-  ]
-
   acl = jsonencode({
     tagOwners = merge({
       # Terraformで使用するOAuthクライアントにはtag:serverが設定されているため、
@@ -76,7 +69,7 @@ resource "tailscale_acl" "this" {
       # HTTPの80番はHTTPSへリダイレクトを返すだけです。
       {
         src = local.tailnet_all_sources,
-        dst = ["svc:comfyui"],
+        dst = [tailscale_service.comfyui.name],
         ip  = local.service_ports,
       },
       # tailnet内の端末からOpen WebUIのendpointへアクセスを許可します。
@@ -188,11 +181,13 @@ resource "tailscale_acl" "this" {
       exitNode = ["tag:server"],
       # 対応するホストタグを持つ端末からのService広告を自動承認します。
       services = merge(
-        { "svc:comfyui" = ["tag:comfyui"] },
-        { for host in local.ollama_hosts : "svc:ollama-${host}" => ["tag:ollama-${host}"] },
-        { (tailscale_service.open_webui.name) = ["tag:ollama-${local.open_webui_host}"] },
-        # niks3-privateを公開するseminarはtag:serverを持ちます。
-        { (tailscale_service.niks3_private.name) = ["tag:server"] }
+        {
+          (tailscale_service.comfyui.name)    = ["tag:comfyui"],
+          (tailscale_service.open_webui.name) = ["tag:ollama-${local.open_webui_host}"],
+          # niks3-privateを公開するseminarはtag:serverを持ちます。
+          (tailscale_service.niks3_private.name) = ["tag:server"],
+        },
+        { for host, service in tailscale_service.ollama : service.name => ["tag:ollama-${host}"] },
       )
     },
   })

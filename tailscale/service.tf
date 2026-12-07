@@ -21,7 +21,7 @@ locals {
     "seminar",
   ])
   ollama_tags     = [for host in local.ollama_hosts : "tag:ollama-${host}"]
-  ollama_services = [for host in local.ollama_hosts : "svc:ollama-${host}"]
+  ollama_services = [for service in tailscale_service.ollama : service.name]
   # Serviceホストに付与するタグの集合です。
   # タグを付けると端末はautogroup:memberから外れるため、
   # grantのsrcやdstとtestsで、ユーザ端末とは別に列挙する必要があります。
@@ -54,7 +54,7 @@ locals {
       tailscale_service.open_webui.name,
       tailscale_service.niks3_private.name,
     ],
-    [for service in tailscale_service.ollama : service.name],
+    local.ollama_services,
   )
   # Open WebUIはチャット履歴を1箇所へまとめるため常時起動のseminarだけで動かします。
   open_webui_host = "seminar"
