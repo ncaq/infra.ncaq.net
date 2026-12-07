@@ -1,5 +1,5 @@
 resource "cloudflare_zero_trust_organization" "ncaq_net" {
-  account_id                                  = var.account_id
+  account_id                                  = cloudflare_account.ncaq.id
   name                                        = "ncaq-net.cloudflareaccess.com"
   auth_domain                                 = "ncaq-net.cloudflareaccess.com"
   deny_unmatched_requests                     = false
@@ -13,7 +13,7 @@ resource "cloudflare_zero_trust_organization" "ncaq_net" {
 }
 
 resource "cloudflare_zero_trust_access_identity_provider" "onetimepin" {
-  account_id = var.account_id
+  account_id = cloudflare_account.ncaq.id
   name       = ""
   type       = "onetimepin"
   config     = {}

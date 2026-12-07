@@ -1,5 +1,5 @@
 resource "cloudflare_bot_management" "ncaq_net" {
-  zone_id                 = var.zone_id
+  zone_id                 = cloudflare_zone.ncaq_net.id
   ai_bots_protection      = "disabled"
   ai_training             = "disabled"
   ai_user                 = "disabled"
@@ -15,7 +15,7 @@ resource "cloudflare_bot_management" "ncaq_net" {
 # 漏洩済みの資格情報でのログイン試行を検出する。
 # 検出だけでは何も起きないため、下のカスタムルールでチャレンジを出す。
 resource "cloudflare_leaked_credential_check" "ncaq_net" {
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   enabled = true
 }
 
@@ -28,11 +28,11 @@ locals {
   # 前方一致で余分に当たる`niks3-private.ncaq.net.example`のようなホストは、
   # このゾーンには来ないかTunnelで404になるので、
   # 余分に拒否やキャッシュの除外をしても安全側に倒れる。
-  niks3_private_host_expression = "starts_with(lower(http.host), \"niks3-private.ncaq.net\")"
+  niks3_private_host_expression = "starts_with(lower(http.host), \"${cloudflare_dns_record.seminar_tunnel["niks3-private"].name}\")"
 }
 
 resource "cloudflare_ruleset" "firewall_custom" {
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   name    = "firewall custom"
   kind    = "zone"
   phase   = "http_request_firewall_custom"
@@ -80,7 +80,7 @@ resource "cloudflare_ruleset" "firewall_custom" {
 }
 
 resource "cloudflare_managed_transforms" "ncaq_net" {
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   managed_request_headers = [
     { id = "add_client_certificate_headers", enabled = false },
     { id = "add_visitor_location_headers", enabled = false },

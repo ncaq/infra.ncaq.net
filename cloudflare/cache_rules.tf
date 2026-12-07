@@ -1,5 +1,5 @@
 resource "cloudflare_ruleset" "cache_settings" {
-  zone_id = var.zone_id
+  zone_id = cloudflare_zone.ncaq_net.id
   name    = "cache settings"
   kind    = "zone"
   phase   = "http_request_cache_settings"
@@ -11,7 +11,7 @@ resource "cloudflare_ruleset" "cache_settings" {
     {
       ref         = "cdn_cache_everything"
       description = "cdn.ncaq.netは全てキャッシュする"
-      expression  = "(http.host eq \"cdn.ncaq.net\")"
+      expression  = "(http.host eq \"${cloudflare_dns_record.seminar_tunnel["cdn"].name}\")"
       action      = "set_cache_settings"
       action_parameters = {
         cache = true
@@ -29,7 +29,7 @@ resource "cloudflare_ruleset" "cache_settings" {
     {
       ref         = "niks3_public_nar_cache"
       description = "niks3-public.ncaq.netのNARを長くキャッシュする"
-      expression  = "(http.host eq \"niks3-public.ncaq.net\" and starts_with(http.request.uri.path, \"/nar/\"))"
+      expression  = "(http.host eq \"${cloudflare_dns_record.seminar_tunnel["niks3-public"].name}\" and starts_with(http.request.uri.path, \"/nar/\"))"
       action      = "set_cache_settings"
       action_parameters = {
         cache = true

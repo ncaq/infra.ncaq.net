@@ -10,7 +10,7 @@
 # 同じNATの裏で複数のエージェントが並行して使うこともあるため、閾値は緩めにしてある。
 # 正規の利用で10秒に100回を超えることはまず無い一方、floodはこれで十分に止まる。
 resource "cloudflare_ruleset" "rate_limit" {
-  zone_id     = var.zone_id
+  zone_id     = cloudflare_zone.ncaq_net.id
   name        = "rate limit"
   description = "Zone-level rate limiting rules"
   kind        = "zone"
@@ -19,7 +19,7 @@ resource "cloudflare_ruleset" "rate_limit" {
     {
       ref         = "mcp_nixos"
       description = "mcp-nixos.ncaq.net flood protection"
-      expression  = "(http.host eq \"mcp-nixos.ncaq.net\")"
+      expression  = "(http.host eq \"${cloudflare_dns_record.seminar_tunnel["mcp-nixos"].name}\")"
       action      = "block"
       enabled     = true
       ratelimit = {

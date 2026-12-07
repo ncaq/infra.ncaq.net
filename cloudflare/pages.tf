@@ -1,5 +1,5 @@
 resource "cloudflare_pages_project" "ncaq_net" {
-  account_id        = var.account_id
+  account_id        = cloudflare_account.ncaq.id
   name              = "ncaq-net"
   production_branch = "master"
 
@@ -12,22 +12,17 @@ resource "cloudflare_pages_project" "ncaq_net" {
       preview_deployment_setting     = "none"
     }
   }
-
-  deployment_configs = {
-    preview    = {}
-    production = {}
-  }
 }
 
 resource "cloudflare_pages_domain" "ncaq_net_apex" {
-  account_id   = var.account_id
+  account_id   = cloudflare_account.ncaq.id
   project_name = cloudflare_pages_project.ncaq_net.name
   name         = "ncaq.net"
 }
 
 resource "cloudflare_dns_record" "root" {
-  zone_id = var.zone_id
-  name    = "ncaq.net"
+  zone_id = cloudflare_zone.ncaq_net.id
+  name    = cloudflare_pages_domain.ncaq_net_apex.name
   type    = "CNAME"
   content = cloudflare_pages_project.ncaq_net.subdomain
   proxied = true
@@ -35,25 +30,20 @@ resource "cloudflare_dns_record" "root" {
 }
 
 resource "cloudflare_pages_project" "www_ncaq_net" {
-  account_id        = var.account_id
+  account_id        = cloudflare_account.ncaq.id
   name              = "www-ncaq-net"
   production_branch = "master"
-
-  deployment_configs = {
-    preview    = {}
-    production = {}
-  }
 }
 
 resource "cloudflare_pages_domain" "www_ncaq_net_www" {
-  account_id   = var.account_id
+  account_id   = cloudflare_account.ncaq.id
   project_name = cloudflare_pages_project.www_ncaq_net.name
   name         = "www.ncaq.net"
 }
 
 resource "cloudflare_dns_record" "www" {
-  zone_id = var.zone_id
-  name    = "www.ncaq.net"
+  zone_id = cloudflare_zone.ncaq_net.id
+  name    = cloudflare_pages_domain.www_ncaq_net_www.name
   type    = "CNAME"
   content = cloudflare_pages_project.www_ncaq_net.subdomain
   proxied = true
