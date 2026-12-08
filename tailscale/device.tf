@@ -1,7 +1,6 @@
 locals {
   device = {
     bullet      = "bullet.border-saurolophus.ts.net"
-    butterfly   = "butterfly.border-saurolophus.ts.net"
     creep       = "creep.border-saurolophus.ts.net"
     lacquer     = "lacquer.border-saurolophus.ts.net"
     muse        = "muse.border-saurolophus.ts.net"
