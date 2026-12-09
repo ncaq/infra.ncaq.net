@@ -1,40 +1,15 @@
-# Email Routingの有効化。
-resource "cloudflare_email_routing_settings" "ncaq_net" {
-  zone_id            = cloudflare_zone.ncaq_net.id
-  support_subaddress = false
-}
-
-# Email Routing宛先アドレス
-resource "cloudflare_email_routing_address" "gmail" {
-  account_id = cloudflare_account.ncaq.id
-  email      = "ncaq.net@gmail.com"
-}
-
-# 全メール転送ルール
-resource "cloudflare_email_routing_catch_all" "catch_all" {
-  zone_id = cloudflare_zone.ncaq_net.id
-  name    = "Catch all"
-  enabled = true
-
-  matchers = [
-    {
-      type = "all"
-    }
-  ]
-
-  actions = [
-    {
-      type  = "forward"
-      value = [cloudflare_email_routing_address.gmail.email]
-    }
-  ]
-}
-
-# Email Routingが使うMXとDKIMのレコード。
-# Cloudflareが所有する読み取り専用のレコードなので、
-# 個別のcloudflare_dns_recordとしては持たない。
-resource "cloudflare_email_routing_dns" "ncaq_net" {
-  zone_id = cloudflare_zone.ncaq_net.id
+# 受信はThundermail。
+# ドメイン、エイリアス、catch-allはThundermailのダッシュボードで手作業で設定している。
+# 管理APIが無いのでIaCにはできない。
+# Thundermailの独自ドメインの検証は、
+# このMXが優先度10で`mail.thundermail.com`を向いていることを必須にしている。
+resource "cloudflare_dns_record" "mx_thundermail" {
+  zone_id  = cloudflare_zone.ncaq_net.id
+  name     = "ncaq.net"
+  type     = "MX"
+  content  = "mail.thundermail.com"
+  priority = 10
+  ttl      = 1
 }
 
 # 認証
@@ -73,8 +48,6 @@ resource "cloudflare_dns_record" "mx_amazonses" {
   priority = tonumber(var.resend_spf_mx_record.priority)
 }
 
-# `_spf.mx.cloudflare.net`はCloudflare Email Routingの転送に必要。
-# `-all`なので、includeを消すとその経路のメールは全て拒否される。
 # `spf.thundermail.com`はThundermailからの送信用。
 # 中にサポート窓口用のZendeskのincludeも含まれるが、
 # 送信IPの変更に追随できることを優先してIPを直接書かずにincludeしている。
@@ -82,7 +55,7 @@ resource "cloudflare_dns_record" "txt_spf_root" {
   zone_id = cloudflare_zone.ncaq_net.id
   name    = "ncaq.net"
   type    = "TXT"
-  content = "v=spf1 include:_spf.mx.cloudflare.net include:amazonses.com include:spf.thundermail.com -all"
+  content = "v=spf1 include:amazonses.com include:spf.thundermail.com -all"
   ttl     = 1
 }
 
@@ -124,17 +97,43 @@ resource "cloudflare_dns_record" "cname_resend_forge" {
   ttl     = 1
 }
 
-# クライアント向けヒント
-resource "cloudflare_dns_record" "srv_imap" {
+# 送信元のサーバがncaq.net宛ての配送でTLSに失敗した時のレポートの宛先(RFC 8460)。
+# 値はThundermailが独自ドメインの設定で案内するもの。
+resource "cloudflare_dns_record" "txt_tls_rpt" {
+  zone_id = cloudflare_zone.ncaq_net.id
+  name    = "_smtp._tls.ncaq.net"
+  type    = "TXT"
+  content = "v=TLSRPTv1; rua=mailto:postmaster@ncaq.net"
+  ttl     = 1
+}
+
+# クライアント向けヒント(RFC 6186、RFC 6764、RFC 8620)。
+# 値はThundermailが独自ドメインの設定で案内するもの。
+resource "cloudflare_dns_record" "srv_https" {
+  for_each = toset(["_jmap", "_caldavs", "_carddavs"])
   zone_id  = cloudflare_zone.ncaq_net.id
-  name     = "_imap._tls.ncaq.net"
+  name     = "${each.key}._tcp.ncaq.net"
   type     = "SRV"
-  priority = 1
+  priority = 0
   data = {
-    priority = 1
+    priority = 0
+    weight   = 1
+    port     = 443
+    target   = "mail.thundermail.com"
+  }
+  ttl = 1
+}
+
+resource "cloudflare_dns_record" "srv_imaps" {
+  zone_id  = cloudflare_zone.ncaq_net.id
+  name     = "_imaps._tcp.ncaq.net"
+  type     = "SRV"
+  priority = 0
+  data = {
+    priority = 0
     weight   = 1
     port     = 993
-    target   = "imap.gmail.com"
+    target   = "mail.thundermail.com"
   }
   ttl = 1
 }
@@ -143,12 +142,12 @@ resource "cloudflare_dns_record" "srv_smtp" {
   zone_id  = cloudflare_zone.ncaq_net.id
   name     = "_submission._tcp.ncaq.net"
   type     = "SRV"
-  priority = 1
+  priority = 0
   data = {
-    priority = 1
+    priority = 0
     weight   = 1
-    port     = 465
-    target   = "smtp.resend.com"
+    port     = 587
+    target   = "mail.thundermail.com"
   }
   ttl = 1
 }
