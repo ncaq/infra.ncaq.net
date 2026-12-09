@@ -38,7 +38,8 @@ resource "cloudflare_email_routing_dns" "ncaq_net" {
 }
 
 # 認証
-# 正規の送信経路はResendだけで、DKIMとSPFを通している。
+# 正規の送信経路はResendとThundermailで、どちらもDKIMとSPFを通している。
+# ResendからThundermailへの移行中で、移行後はThundermailだけになる。
 # ResendはResend ForgeとSESのどちらかから送る。
 # Forgeから出るのは送信の一部で、
 # 残りとForgeが配信できない時のフォールバックはSESから出る。
@@ -74,12 +75,29 @@ resource "cloudflare_dns_record" "mx_amazonses" {
 
 # `_spf.mx.cloudflare.net`はCloudflare Email Routingの転送に必要。
 # `-all`なので、includeを消すとその経路のメールは全て拒否される。
+# `spf.thundermail.com`はThundermailからの送信用。
+# 中にサポート窓口用のZendeskのincludeも含まれるが、
+# 送信IPの変更に追随できることを優先してIPを直接書かずにincludeしている。
 resource "cloudflare_dns_record" "txt_spf_root" {
   zone_id = cloudflare_zone.ncaq_net.id
   name    = "ncaq.net"
   type    = "TXT"
-  content = "v=spf1 include:_spf.mx.cloudflare.net include:amazonses.com -all"
+  content = "v=spf1 include:_spf.mx.cloudflare.net include:amazonses.com include:spf.thundermail.com -all"
   ttl     = 1
+}
+
+# ThundermailのDKIM。
+# 鍵はThundermail側のゾーンに置かれてローテーションされるので、
+# こちらはセレクタごとのCNAMEを置くだけ。
+# セレクタはThundermailのアカウント管理が独自ドメインの検証で要求する`tm1`から`tm3`。
+resource "cloudflare_dns_record" "cname_dkim_thundermail" {
+  for_each = toset(["tm1", "tm2", "tm3"])
+  zone_id  = cloudflare_zone.ncaq_net.id
+  name     = "${each.key}._domainkey.ncaq.net"
+  type     = "CNAME"
+  content  = "${each.key}.ncaq.net.dkim.thunderhosted.com"
+  proxied  = false
+  ttl      = 1
 }
 
 # Resendのドメインはこのレコードの値として`~all`を返すが、
