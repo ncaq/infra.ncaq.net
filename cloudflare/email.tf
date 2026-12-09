@@ -13,12 +13,7 @@ resource "cloudflare_dns_record" "mx_thundermail" {
 }
 
 # 認証
-# 正規の送信経路はResendとThundermailで、どちらもDKIMとSPFを通している。
-# ResendからThundermailへの移行中で、移行後はThundermailだけになる。
-# ResendはResend ForgeとSESのどちらかから送る。
-# Forgeから出るのは送信の一部で、
-# 残りとForgeが配信できない時のフォールバックはSESから出る。
-# SPFにamazonses.comがあるのはSESから出る分のため。
+# 正規の送信経路はThundermailだけで、DKIMとSPFを通している。
 # DMARCレポート上でそれ以外の送信元は全てなりすましなので、
 # quarantineではなくrejectで弾く。
 # レポートはCloudflareのDMARC Managementに集約している。
@@ -30,24 +25,6 @@ resource "cloudflare_dns_record" "txt_dmarc" {
   ttl     = 1
 }
 
-# DKIMとSESのReturn-Path用のMXは、Resendのドメインが返す値をそのまま使う。
-resource "cloudflare_dns_record" "txt_dkim_resend" {
-  zone_id = cloudflare_zone.ncaq_net.id
-  name    = "${var.resend_dkim_record.name}.ncaq.net"
-  type    = "TXT"
-  content = var.resend_dkim_record.value
-  ttl     = 1
-}
-
-resource "cloudflare_dns_record" "mx_amazonses" {
-  zone_id  = cloudflare_zone.ncaq_net.id
-  name     = "${var.resend_spf_mx_record.name}.ncaq.net"
-  type     = "MX"
-  content  = var.resend_spf_mx_record.value
-  ttl      = 1
-  priority = tonumber(var.resend_spf_mx_record.priority)
-}
-
 # `spf.thundermail.com`はThundermailからの送信用。
 # 中にサポート窓口用のZendeskのincludeも含まれるが、
 # 送信IPの変更に追随できることを優先してIPを直接書かずにincludeしている。
@@ -55,7 +32,7 @@ resource "cloudflare_dns_record" "txt_spf_root" {
   zone_id = cloudflare_zone.ncaq_net.id
   name    = "ncaq.net"
   type    = "TXT"
-  content = "v=spf1 include:amazonses.com include:spf.thundermail.com -all"
+  content = "v=spf1 include:spf.thundermail.com -all"
   ttl     = 1
 }
 
@@ -71,30 +48,6 @@ resource "cloudflare_dns_record" "cname_dkim_thundermail" {
   content  = "${each.key}.ncaq.net.dkim.thunderhosted.com"
   proxied  = false
   ttl      = 1
-}
-
-# Resendのドメインはこのレコードの値として`~all`を返すが、
-# 上に書いた通り正規の送信経路以外は拒否するので`-all`にしていて、Resendの値は参照しない。
-resource "cloudflare_dns_record" "txt_spf_send" {
-  zone_id = cloudflare_zone.ncaq_net.id
-  name    = "send.ncaq.net"
-  type    = "TXT"
-  content = "v=spf1 include:amazonses.com -all"
-  ttl     = 1
-}
-
-# Resend Forge経由で送る時のReturn-Path。
-# SPFとバウンス受信用のMXはCNAMEの先でResendが管理している。
-# プロキシを有効にするとResend側の検証に失敗する。
-# Forgeを有効にしてもSESからの送信は残るので、
-# `send`のレコードも残す必要がある。
-resource "cloudflare_dns_record" "cname_resend_forge" {
-  zone_id = cloudflare_zone.ncaq_net.id
-  name    = "mail.ncaq.net"
-  type    = "CNAME"
-  content = "send.forge.rmta.net"
-  proxied = false
-  ttl     = 1
 }
 
 # 送信元のサーバがncaq.net宛ての配送でTLSに失敗した時のレポートの宛先(RFC 8460)。
