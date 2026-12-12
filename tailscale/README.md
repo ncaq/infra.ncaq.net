@@ -16,7 +16,7 @@ OAuthクライアント自体をTerraformで作ることもできますが、
 このリポジトリではあえて手作業で作成します。
 
 - Terraformが認証に使う資格情報をTerraform自身に管理させると、
-  作り直すたびにapplyの途中で`.env.sops`を手で差し替える工程が挟まり、
+  作り直すたびにapplyの途中で`.sops.env`を手で差し替える工程が挟まり、
   結局IaCだけでは完結しません
 - クライアントシークレットが`key`属性としてstateに平文で書かれます。
   stateはTerraform Cloudに置いているため、
@@ -25,7 +25,7 @@ OAuthクライアント自体をTerraformで作ることもできますが、
 Terraform Cloudのワークスペースは実行モードがlocalで、
 stateの保管だけに使っています。
 Terraformの実行もシークレットの読み込みも手元で行うため、
-OAuthクライアントを作り直した時に差し替えるのは`.env.sops`だけです。
+OAuthクライアントを作り直した時に差し替えるのは`.sops.env`だけです。
 
 ## タグ
 
