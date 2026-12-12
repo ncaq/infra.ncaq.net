@@ -4,14 +4,16 @@
 
 ## 環境変数の定義
 
-`.env.sops`に暗号化してコミットしてあります。
+`.sops.env`に暗号化してコミットしてあります。
 direnvによって自動的に読み込まれるようになっています。
 
 編集コマンドは以下の通りです。
 
 ```zsh
-sops --input-type dotenv --output-type dotenv .env.sops
+sops .sops.env
 ```
+
+暗号化に使う鍵は`.sops.yaml`で指定しています。
 
 ## Terraformの頻出コマンド
 
