@@ -19,11 +19,9 @@ OAuthクライアント自体をTerraformで作ることもできますが、
   作り直すたびにapplyの途中で`.sops.env`を手で差し替える工程が挟まり、
   結局IaCだけでは完結しません
 - クライアントシークレットが`key`属性としてstateに平文で書かれます。
-  stateはTerraform Cloudに置いているため、
+  stateはCloudflare R2のバケットに置いているため、
   sopsで管理しているシークレットの置き場が1つ増えてしまいます
 
-Terraform Cloudのワークスペースは実行モードがlocalで、
-stateの保管だけに使っています。
 Terraformの実行もシークレットの読み込みも手元で行うため、
 OAuthクライアントを作り直した時に差し替えるのは`.sops.env`だけです。
 
