@@ -1,3 +1,6 @@
+[files]
+# 暗号化ファイルを除外。
+extend-exclude = [".sops.env"]
 [default.extend-words]
 # Part of "RGBa" (Pillow's pre-multiplied alpha RGB mode)
 Ba = "Ba"
