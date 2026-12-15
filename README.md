@@ -15,13 +15,22 @@ sops .sops.env
 
 暗号化に使う鍵は`.sops.yaml`で指定しています。
 
+## stateの置き場所
+
+stateはCloudflare R2のバケット`infra-ncaq-net-terraform-state`に置いています。
+バケットは`cloudflare/terraform_state.tf`で管理しています。
+
+backendの認証には、
+このバケットだけに絞ったObject Read & WriteのR2トークンを使います。
+`.sops.env`の`AWS_ACCESS_KEY_ID`と`AWS_SECRET_ACCESS_KEY`がそれです。
+トークンの値はstateに残るので、
+トークンはTerraformで管理せずダッシュボードで作っています。
+
+R2はS3のバージョニングに対応していないので、
+stateの過去の版は残りません。
+大きな変更の前には`terraform state pull`で手元にバックアップを取ってください。
+
 ## Terraformの頻出コマンド
-
-### ログイン
-
-```zsh
-terraform login
-```
 
 ### セットアップ
 
