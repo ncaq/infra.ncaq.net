@@ -98,6 +98,7 @@ resource "tailscale_service" "niks3_private" {
 # ThundermailのメールをAIエージェントから読むstalwart-mcpへ、安定したMagicDNS名とTailVIPを割り当てます。
 # 公開するのは常時起動のseminarだけなのでService名にホスト名は入れません。
 # 接続にはstalwart-mcp自身が発行するJWTが要ります。
+# Claude.aiのコネクタのためにCloudflare Tunnel経由の`stalwart-mcp.ncaq.net`でインターネットにも公開しています(`cloudflare/seminar_stalwart_mcp.tf`)。
 resource "tailscale_service" "stalwart_mcp" {
   name  = "svc:stalwart-mcp"
   ports = local.service_ports
