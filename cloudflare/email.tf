@@ -65,6 +65,14 @@ resource "cloudflare_dns_record" "txt_tls_rpt" {
 # `mta-sts.ncaq.net`(pages.tf)から配っている。
 # 送信側はidが変わった時だけポリシーを取り直すので、
 # ポリシーを変えたらidも必ず変える。
+# idは必ずポリシーの後に変える。
+# ncaq.netをPagesへデプロイして、
+# `https://mta-sts.ncaq.net/.well-known/mta-sts.txt`が新しいポリシーを返すことを確かめてから、
+# idを変えてapplyする。
+# 先にidを変えると、
+# その間に新しいidを見た送信側が古いポリシーを新しいidと結び付けてキャッシュし、
+# 次にidが変わるまで取り直さないので、
+# 最長で`max_age`の間は古いポリシーが使われ続ける。
 # idはポリシーを変えたJSTの日時を`YYYYMMDDTHHMMSS`の形にしたもの。
 # 同じ日にポリシーを2回変えてもidが変わるように、時刻まで含めている。
 # idに使えるのは英数字だけなので、`-`や`:`の区切りは入れない。
