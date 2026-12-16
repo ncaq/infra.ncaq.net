@@ -65,7 +65,9 @@ resource "cloudflare_dns_record" "txt_tls_rpt" {
 # `mta-sts.ncaq.net`(pages.tf)から配っている。
 # 送信側はidが変わった時だけポリシーを取り直すので、
 # ポリシーを変えたらidも必ず変える。
-# idはポリシーを変えた日付にしている。
+# idはポリシーを変えたJSTの日時を`YYYYMMDDTHHMMSS`の形にしたもの。
+# 同じ日にポリシーを2回変えてもidが変わるように、時刻まで含めている。
+# idに使えるのは英数字だけなので、`-`や`:`の区切りは入れない。
 # Thundermailも`_mta-sts`のTXTを案内するが、
 # そのidはThundermail自身のポリシーの版なので流用しない。
 #
@@ -76,7 +78,7 @@ resource "cloudflare_dns_record" "txt_mta_sts" {
   zone_id = cloudflare_zone.ncaq_net.id
   name    = "_mta-sts.ncaq.net"
   type    = "TXT"
-  content = "v=STSv1; id=20261216"
+  content = "v=STSv1; id=20261216T130757"
   ttl     = 1
 }
 
