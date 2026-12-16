@@ -92,6 +92,15 @@ resource "tailscale_acl" "this" {
         dst = [tailscale_service.niks3_private.name],
         ip  = local.service_ports,
       },
+      # tailnet内の端末からstalwart-mcpのendpointへアクセスを許可します。
+      # メールを読めるServiceですが、
+      # tailnetの端末はどれも自分の物で元からThunderbirdでメールを読めるので、
+      # 接続元を絞ってもリスクは減りません。
+      {
+        src = local.tailnet_all_sources,
+        dst = [tailscale_service.stalwart_mcp.name],
+        ip  = local.service_ports,
+      },
       # seminarをexit nodeにしている端末から、
       # seminar上のCaddyがgarageを受けている内部アドレスへの接続を許可します。
       #
@@ -186,6 +195,8 @@ resource "tailscale_acl" "this" {
           (tailscale_service.open_webui.name) = ["tag:ollama-${local.open_webui_host}"],
           # niks3-privateを公開するseminarはtag:serverを持ちます。
           (tailscale_service.niks3_private.name) = ["tag:server"],
+          # stalwart-mcpを公開するseminarもtag:serverを持ちます。
+          (tailscale_service.stalwart_mcp.name) = ["tag:server"],
         },
         { for host, service in tailscale_service.ollama : service.name => ["tag:ollama-${host}"] },
       )

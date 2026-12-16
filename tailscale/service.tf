@@ -5,16 +5,17 @@ locals {
   # 閉じたままだと`http://`で飛んできた時にTCP接続ごと拒否されて、
   # URL補完から辿り着けません。
   service_ports = ["tcp:80", "tcp:443"]
-  # Serviceの裏でCaddyが転送しているバックエンドのポートです。
+  # Serviceの裏でCaddyやコンテナが待ち受けているバックエンドのポートです。
   # Serviceはこれらを公開せず、80と443だけを受けるべきです。
   # `service_ports`やgrantの`ip`にバックエンドのポートをうっかり足した時に、
   # testsのdenyで検出するために列挙しています。
-  # 値はdotfilesの各ホストの`tailscale-serve.nix`と`niks3-private.nix`に揃えます。
+  # 値はdotfilesの各ホストの`tailscale-serve.nix`と`niks3-private.nix`と`stalwart-mcp.nix`に揃えます。
   service_backend_ports = {
     "open-webui"    = 8080
     comfyui         = 8188
     "niks3-private" = 5751
     ollama          = 11434
+    "stalwart-mcp"  = 3000
   }
   ollama_hosts = toset([
     "bullet",
@@ -53,6 +54,7 @@ locals {
       tailscale_service.comfyui.name,
       tailscale_service.open_webui.name,
       tailscale_service.niks3_private.name,
+      tailscale_service.stalwart_mcp.name,
     ],
     local.ollama_services,
   )
@@ -90,5 +92,13 @@ resource "tailscale_service" "open_webui" {
 # 公開するのは常時起動のseminarだけなのでService名にホスト名は入れません。
 resource "tailscale_service" "niks3_private" {
   name  = "svc:niks3-private"
+  ports = local.service_ports
+}
+
+# ThundermailのメールをAIエージェントから読むstalwart-mcpへ、安定したMagicDNS名とTailVIPを割り当てます。
+# 公開するのは常時起動のseminarだけなのでService名にホスト名は入れません。
+# 接続にはstalwart-mcp自身が発行するJWTが要ります。
+resource "tailscale_service" "stalwart_mcp" {
+  name  = "svc:stalwart-mcp"
   ports = local.service_ports
 }
