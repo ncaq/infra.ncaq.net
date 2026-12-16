@@ -44,6 +44,7 @@ locals {
     mcp-nixos     = local.seminar_mcp_nixos
     niks3-private = local.seminar_niks3_private
     niks3-public  = local.seminar_niks3_public
+    stalwart-mcp  = local.seminar_stalwart_mcp
   }
 
   # そのホスト宛てのリクエストかどうかの判定。
