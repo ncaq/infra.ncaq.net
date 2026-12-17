@@ -38,7 +38,6 @@ locals {
   # ルールの`expression`は、そのホスト宛てのリクエストのうち対象にするものの条件。
   # そのホスト宛ての全てのリクエストを対象にする時は`null`にする。
   seminar_tunnel_services = {
-    cdn           = local.seminar_cdn
     forgejo       = local.seminar_forgejo
     garage        = local.seminar_garage
     mcp-nixos     = local.seminar_mcp_nixos

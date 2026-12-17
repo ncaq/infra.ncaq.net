@@ -6,5 +6,8 @@ resource "cloudflare_ruleset" "cache_settings" {
   kind    = "zone"
   phase   = "http_request_cache_settings"
 
-  rules = local.seminar_tunnel_cache_rules
+  rules = concat(
+    local.seminar_tunnel_cache_rules,
+    local.cdn_cache_rules,
+  )
 }
