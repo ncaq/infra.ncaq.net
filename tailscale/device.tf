@@ -8,6 +8,7 @@ locals {
     seminar     = "seminar.border-saurolophus.ts.net"
     ssd0086     = "ssd0086.border-saurolophus.ts.net"
     ssd0086_wsl = "ssd0086-wsl.border-saurolophus.ts.net"
+    ynspise     = "ynspise.border-saurolophus.ts.net"
   }
 }
 
