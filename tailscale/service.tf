@@ -104,13 +104,6 @@ resource "tailscale_service" "niks3" {
   ports = local.service_ports
 }
 
-# 1つだったniks3-privateのリソースを、インスタンスごとのリソースへ移します。
-# applyしてstateに反映したら消します。
-moved {
-  from = tailscale_service.niks3_private
-  to   = tailscale_service.niks3["niks3-private"]
-}
-
 # ThundermailのメールをAIエージェントから読むstalwart-mcpへ、安定したMagicDNS名とTailVIPを割り当てます。
 # 公開するのは常時起動のseminarだけなのでService名にホスト名は入れません。
 # 接続にはstalwart-mcp自身が発行するJWTが要ります。
