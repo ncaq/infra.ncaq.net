@@ -10,7 +10,7 @@
 # Forgejoのgarageへの接続もseminarの中で完結している。
 locals {
   # presigned URLでアップロードを受けるバケット。
-  # バケット名はdotfilesの`nixos/host/seminar/niks3-{public,private}.nix`と揃える。
+  # バケット名はdotfilesの`nixos/host/seminar/niks3.nix`のインスタンスの名前と揃える。
   seminar_garage_presigned_buckets = ["niks3-public", "niks3-private"]
   # URLの正規化は`zone.tf`の通りルールの評価にだけ効き、
   # オリジンには元のパスが届くので、正規化の前後の両方でバケットを確かめる。
