@@ -9,13 +9,13 @@ locals {
   # Serviceはこれらを公開せず、80と443だけを受けるべきです。
   # `service_ports`やgrantの`ip`にバックエンドのポートをうっかり足した時に、
   # testsのdenyで検出するために列挙しています。
-  # 値はdotfilesの各ホストの`tailscale-serve.nix`と`niks3-private.nix`と`stalwart-mcp.nix`に揃えます。
+  # 値はdotfilesの各ホストの`tailscale-serve.nix`と`niks3.nix`と`stalwart-mcp.nix`に揃えます。
   service_backend_ports = {
-    "open-webui"    = 8080
-    comfyui         = 8188
-    "niks3-private" = 5751
-    ollama          = 11434
-    "stalwart-mcp"  = 3000
+    "open-webui"   = 8080
+    comfyui        = 8188
+    niks3          = 5751
+    ollama         = 11434
+    "stalwart-mcp" = 3000
   }
   ollama_hosts = toset([
     "bullet",
@@ -53,11 +53,18 @@ locals {
     [
       tailscale_service.comfyui.name,
       tailscale_service.open_webui.name,
-      tailscale_service.niks3_private.name,
       tailscale_service.stalwart_mcp.name,
     ],
     local.ollama_services,
+    local.niks3_services,
   )
+  # Nixバイナリキャッシュniks3のインスタンスです。
+  # dotfilesの`nixos/host/seminar/niks3.nix`の`local.niks3.instances`に揃えます。
+  niks3_instances = toset([
+    "niks3-private",
+    "niks3-public",
+  ])
+  niks3_services = [for service in tailscale_service.niks3 : service.name]
   # Open WebUIはチャット履歴を1箇所へまとめるため常時起動のseminarだけで動かします。
   open_webui_host = "seminar"
 }
@@ -84,15 +91,24 @@ resource "tailscale_service" "open_webui" {
   ports = local.service_ports
 }
 
-# Nixバイナリキャッシュniks3-privateへ、tailnetの端末向けの安定したMagicDNS名とTailVIPを割り当てます。
-# privateリポジトリのGitHub Actions向けに、
-# Cloudflare Tunnel経由の`niks3-private.ncaq.net`でインターネットにも公開しています(`cloudflare/seminar.tf`)。
-# どちらの入口でもreadとwriteの両方にniks3自身の認証が要ります。
-# tailnetの端末はAPIトークンを、GitHub ActionsはOIDCのトークンを使います。
+# Nixバイナリキャッシュniks3の各インスタンスへ、tailnetの端末向けの安定したMagicDNS名とTailVIPを割り当てます。
+# GitHub Actions向けに、
+# Cloudflare Tunnel経由の`<インスタンス名>.ncaq.net`でインターネットにも公開しています(`cloudflare/seminar_niks3.tf`)。
+# tailnetの端末は全権限を持つ静的なAPIトークンを使い、
+# このトークンはインターネット側ではWAFで拒否しているので、ここからしか使えません。
 # 公開するのは常時起動のseminarだけなのでService名にホスト名は入れません。
-resource "tailscale_service" "niks3_private" {
-  name  = "svc:niks3-private"
+resource "tailscale_service" "niks3" {
+  for_each = local.niks3_instances
+
+  name  = "svc:${each.key}"
   ports = local.service_ports
+}
+
+# 1つだったniks3-privateのリソースを、インスタンスごとのリソースへ移します。
+# applyしてstateに反映したら消します。
+moved {
+  from = tailscale_service.niks3_private
+  to   = tailscale_service.niks3["niks3-private"]
 }
 
 # ThundermailのメールをAIエージェントから読むstalwart-mcpへ、安定したMagicDNS名とTailVIPを割り当てます。

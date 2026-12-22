@@ -84,12 +84,13 @@ resource "tailscale_acl" "this" {
         dst = local.ollama_services,
         ip  = local.service_ports,
       },
-      # tailnet内の端末からniks3-privateのバイナリキャッシュへアクセスを許可します。
-      # 各ホストのnix-daemonがsubstituterとして読み、
+      # tailnet内の端末からniks3のバイナリキャッシュの各インスタンスへアクセスを許可します。
+      # 各ホストのnix-daemonがniks3-privateをsubstituterとして読み、
       # niks3-auto-uploadが書き込みに使うため、全ての種類のホストから到達できる必要があります。
+      # 静的なAPIトークンでのpushもここを通ります。
       {
         src = local.tailnet_all_sources,
-        dst = [tailscale_service.niks3_private.name],
+        dst = local.niks3_services,
         ip  = local.service_ports,
       },
       # tailnet内の端末からstalwart-mcpのendpointへアクセスを許可します。
@@ -193,12 +194,12 @@ resource "tailscale_acl" "this" {
         {
           (tailscale_service.comfyui.name)    = ["tag:comfyui"],
           (tailscale_service.open_webui.name) = ["tag:ollama-${local.open_webui_host}"],
-          # niks3-privateを公開するseminarはtag:serverを持ちます。
-          (tailscale_service.niks3_private.name) = ["tag:server"],
-          # stalwart-mcpを公開するseminarもtag:serverを持ちます。
+          # stalwart-mcpを公開するseminarはtag:serverを持ちます。
           (tailscale_service.stalwart_mcp.name) = ["tag:server"],
         },
         { for host, service in tailscale_service.ollama : service.name => ["tag:ollama-${host}"] },
+        # niks3を公開するseminarもtag:serverを持ちます。
+        { for service in local.niks3_services : service => ["tag:server"] },
       )
     },
   })
