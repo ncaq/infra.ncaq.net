@@ -37,6 +37,7 @@
           };
 
           mkr = pkgs.callPackage ./pkgs/mkr.nix { };
+          terraform-state-history-worker = pkgs.callPackage ./pkgs/terraform-state-history-worker.nix { };
         in
         {
           treefmt.config = {
@@ -86,6 +87,22 @@
                 }
               );
             };
+            # `cloudflare/terraform_state_history.tf`の`external`データソースが、
+            # planのたびに呼んでWorkerのJavaScriptを受け取る。
+            # `external`は値が文字列だけのJSONのオブジェクトを読む。
+            terraform-state-history-worker-external = {
+              type = "app";
+              meta.description = "Print the built terraform-state-history Worker as JSON for Terraform's external data source";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "terraform-state-history-worker-external";
+                  runtimeInputs = [ pkgs.jq ];
+                  text = ''
+                    jq --null-input --rawfile content ${terraform-state-history-worker}/index.js '{content: $content}'
+                  '';
+                }
+              );
+            };
           };
 
           packages = {
@@ -94,6 +111,12 @@
               nix-fast-build
               terraform-mcp-server
               ;
+            inherit terraform-state-history-worker;
+          };
+
+          # CIの`nix-fast-build`でWorkerの型を検査する。
+          checks = {
+            inherit terraform-state-history-worker;
           };
 
           devShells.default = pkgs.mkShell {
@@ -117,6 +140,7 @@
               gh
 
               # インフラ関連ツール。
+              awscli2 # R2に残したstateの過去の版を取り出す。
               cf-terraforming
               mkr
               sops
@@ -124,6 +148,11 @@
               terraform-docs
               terraform-ls
               tflint
+
+              # `cloudflare/terraform_state_history/`のWorkerの開発に使う。
+              # エディタ向けの型定義は`wrangler types --include-env=false`で作る。
+              typescript
+              wrangler
             ];
           };
         };
