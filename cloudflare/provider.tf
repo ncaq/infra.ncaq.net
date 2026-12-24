@@ -4,5 +4,9 @@ terraform {
       source  = "cloudflare/cloudflare"
       version = "~> 5.8"
     }
+    external = {
+      source  = "hashicorp/external"
+      version = "~> 2.4"
+    }
   }
 }

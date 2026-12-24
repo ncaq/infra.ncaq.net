@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "es2024",
+    "lib": ["es2024"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    // `wrangler types`が`wrangler.json`の`compatibility_date`から作るランタイムの型定義。
+    "types": ["./worker-configuration.d.ts"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    // 手元では型の検査だけをする。
+    // デプロイするJavaScriptはNixのビルドが出力先を指定して書き出す。
+    "noEmit": true
+  },
+  "files": ["index.ts"]
+}
