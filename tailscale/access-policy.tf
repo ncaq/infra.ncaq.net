@@ -202,5 +202,19 @@ resource "tailscale_acl" "this" {
         { for service in local.niks3_services : service => ["tag:server"] },
       )
     },
+    # MagicDNSが他の端末の名前にもIPv6のアドレス(AAAA)を返すようにします。
+    # MagicDNSは既定では、相手の端末がIPv4も持っているとAAAAを省くので、
+    # 端末の名前で繋ぐsshやCIFSのマウントがtailnetのIPv4でしか繋がりません。
+    # https://github.com/tailscale/tailscale/issues/1152
+    #
+    # この属性はKBには載っておらず、
+    # Tailscaleのソースの`tailcfg/nodecap/nodecap.go`の`MagicDNSPeerAAAA`が定義しています。
+    # 名前を引く側の端末の属性として読まれるので、全ての端末へ付けます。
+    nodeAttrs = [
+      {
+        target = ["*"],
+        attr   = ["magicdns-aaaa"],
+      },
+    ],
   })
 }
