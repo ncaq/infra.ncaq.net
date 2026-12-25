@@ -17,10 +17,9 @@
 # 中身はリポジトリから作り直せるので、`terraform_state.tf`のバケットと違って削除は禁止しない。
 # 空でないバケットはR2が削除を拒否する。
 resource "cloudflare_r2_bucket" "cdn" {
-  account_id    = cloudflare_account.ncaq.id
-  name          = "cdn-ncaq-net"
-  location      = "apac"
-  storage_class = "Standard"
+  account_id = cloudflare_account.ncaq.id
+  name       = "cdn-ncaq-net"
+  location   = "apac"
 }
 
 # カスタムドメインを付けるとCloudflareがDNSのレコードを自動で作る。
@@ -31,8 +30,10 @@ resource "cloudflare_r2_custom_domain" "cdn" {
   zone_id     = cloudflare_zone.ncaq_net.id
   domain      = "cdn.ncaq.net"
   enabled     = true
-  # ゾーンの`min_tls_version`に揃える。
-  min_tls = "1.2"
+  # ゾーンの`min_tls_version`はR2のカスタムドメインには効かず、
+  # 書かないと1.0になるので、ゾーンと同じ値を設定する。
+  # https://developers.cloudflare.com/ssl/edge-certificates/additional-options/minimum-tls/
+  min_tls = local.zone_settings.min_tls_version
 }
 
 locals {
@@ -52,7 +53,6 @@ locals {
       action_parameters = {
         cache = true
       }
-      enabled = true
     },
   ]
 
@@ -109,7 +109,6 @@ resource "cloudflare_ruleset" "redirect" {
           preserve_query_string = false
         }
       }
-      enabled = true
     }
   ]
 

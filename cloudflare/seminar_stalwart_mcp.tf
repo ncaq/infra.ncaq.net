@@ -29,7 +29,6 @@ locals {
     # `Authorization`が2つ以上あるリクエストとヘッダが切り詰められたリクエストは、
     # `security.tf`の`suspicious_headers`が先に拒否している。
     firewall_unexpected_request = "not ip.src in {${join(" ", local.seminar_stalwart_mcp_anthropic_egress)}} or not http.request.method in {\"GET\" \"POST\" \"DELETE\"} or not starts_with(http.request.uri.path, \"/mcp\") or not any(lower(http.request.headers.names[*])[*] eq \"authorization\") or not starts_with(http.request.headers[\"authorization\"][0], \"Bearer eyJ\")"
-    firewall_custom_rules       = []
     cache_rules                 = []
     rate_limit_rules            = []
   }

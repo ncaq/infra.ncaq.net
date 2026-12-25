@@ -1,6 +1,4 @@
 resource "tailscale_dns_configuration" "this" {
-  # ホストにTailscaleのDNS経由で接続できます。
-  magic_dns = true
   # システムのDNS設定は上書きしません。
   # 上書きするとsystemd-resolvedが全ての問い合わせをTailscaleのリゾルバへ流し、
   # そのリンクではDNSSECの検証が無効になるので、
@@ -10,7 +8,7 @@ resource "tailscale_dns_configuration" "this" {
   override_local_dns = false
   # 上書きしないので、以下のDNSサーバーは端末が自分のDNS設定を持たない時の予備です。
   # CloudflareとGoogleを混在させ、IPv6のサーバーを先に並べます。
-  # dotfilesの`lib/public-dns.nix`と同じ方針で、同じ順に揃えています。
+  # dotfilesの`nixos/core/public-dns.nix`と同じ方針で、同じ順に揃えています。
   # IPv6
   # Cloudflare Public DNS
   nameservers {

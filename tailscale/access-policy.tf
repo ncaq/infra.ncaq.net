@@ -1,17 +1,10 @@
 resource "tailscale_acl" "this" {
   acl = jsonencode({
-    tagOwners = merge({
-      # Terraformで使用するOAuthクライアントにはtag:serverが設定されているため、
-      # そのクライアントからServiceホスト用タグを付与できるようにします。
-      # クライアントの作り方はREADMEを参照してください。
-      "tag:server"  = ["autogroup:admin", "tag:server"],
-      "tag:comfyui" = ["autogroup:admin", "tag:server"],
-      },
-      { for tag in local.ollama_tags : tag => ["autogroup:admin", "tag:server"] }
-    ),
-    # 以下の4つのgrantで、tailnet内の端末同士は方向を問わず全ポートで到達できます。
-    # 例外は`tag:server`と`tag:comfyui`から自分自身のタグへの到達で、
-    # これだけはdstに含めていません。
+    # Terraformで使用するOAuthクライアントにはtag:serverが設定されているため、
+    # そのクライアントからServiceホスト用タグを付与できるようにします。
+    # クライアントの作り方はREADMEを参照してください。
+    tagOwners = { for tag in local.service_host_tags : tag => ["autogroup:admin", "tag:server"] },
+    # 最初のgrantで、tailnet内の端末同士は方向を問わず全ポートで到達できます。
     # これを意図的に絞っていません。
     #
     # 各ホストはNixOS側のファイアウォールで待ち受けポートを既に絞っていて、
@@ -22,84 +15,30 @@ resource "tailscale_acl" "this" {
     #
     # 代わりに下のtestsで、Serviceと内部アドレスが必要なポート以外を閉じていることと、
     # ユーザ端末とServiceホストの間でsshが双方向に通ることを固定して、
-    # 意図しない変更をapplyの時点で検出します。
+    # 意図しない変更をplanの時点で検出します。
     grants = [
       # タグを付与すると端末はautogroup:memberから外れるため、
-      # タグ付与前のautogroup:memberと同じIPアクセスを維持します。
+      # Serviceホストのタグも含めたtailnet内の全ての端末から、
+      # 全ての端末とインターネットへのIPアクセスを許可します。
       {
-        src = ["autogroup:member"],
-        dst = concat([
-          "autogroup:member",
-          "autogroup:internet",
-          "tag:server",
-          "tag:comfyui",
-        ], local.ollama_tags),
-        ip = ["*"],
+        src = local.tailnet_all_sources,
+        dst = concat(local.tailnet_all_sources, ["autogroup:internet"]),
+        ip  = ["*"],
       },
-      {
-        src = ["tag:server"],
-        dst = concat([
-          "autogroup:member",
-          "tag:comfyui",
-        ], local.ollama_tags),
-        ip = ["*"],
-      },
-      {
-        src = ["tag:comfyui"],
-        dst = concat(
-          ["autogroup:member", "autogroup:internet", "tag:server"],
-          local.ollama_tags
-        ),
-        ip = ["*"],
-      },
-      # Ollamaタグを付与した端末にもタグ付与前と同等のIPアクセスを維持します。
-      {
-        src = local.ollama_tags,
-        dst = concat([
-          "autogroup:member",
-          "autogroup:internet",
-          "tag:server",
-          "tag:comfyui",
-        ], local.ollama_tags),
-        ip = ["*"],
-      },
-      # tailnetのユーザー所有端末とServiceホスト自身から、
-      # ComfyUIのendpointだけへアクセスを許可します。
+      # tailnet内の全ての端末から全てのServiceへのアクセスを許可します。
       # 許可するポートはServiceが公開するポートに揃えます。
       # HTTPの80番はHTTPSへリダイレクトを返すだけです。
-      {
-        src = local.tailnet_all_sources,
-        dst = [tailscale_service.comfyui.name],
-        ip  = local.service_ports,
-      },
-      # tailnet内の端末からOpen WebUIのendpointへアクセスを許可します。
-      {
-        src = local.tailnet_all_sources,
-        dst = [tailscale_service.open_webui.name],
-        ip  = local.service_ports,
-      },
-      # tailnet内の端末から各ホストのOllama endpointへアクセスを許可します。
-      {
-        src = local.tailnet_all_sources,
-        dst = local.ollama_services,
-        ip  = local.service_ports,
-      },
-      # tailnet内の端末からniks3のバイナリキャッシュの各インスタンスへアクセスを許可します。
-      # 各ホストのnix-daemonがniks3-privateをsubstituterとして読み、
+      #
+      # 接続元はどのServiceでも絞りません。
+      # niks3は各ホストのnix-daemonがniks3-privateをsubstituterとして読み、
       # niks3-auto-uploadが書き込みに使うため、全ての種類のホストから到達できる必要があります。
       # 静的なAPIトークンでのpushもここを通ります。
-      {
-        src = local.tailnet_all_sources,
-        dst = local.niks3_services,
-        ip  = local.service_ports,
-      },
-      # tailnet内の端末からstalwart-mcpのendpointへアクセスを許可します。
-      # メールを読めるServiceですが、
+      # stalwart-mcpはメールを読めるServiceですが、
       # tailnetの端末はどれも自分の物で元からThunderbirdでメールを読めるので、
       # 接続元を絞ってもリスクは減りません。
       {
         src = local.tailnet_all_sources,
-        dst = [tailscale_service.stalwart_mcp.name],
+        dst = local.all_services,
         ip  = local.service_ports,
       },
       # seminarをexit nodeにしている端末から、
@@ -122,9 +61,9 @@ resource "tailscale_acl" "this" {
         ip  = ["tcp:443"],
       },
     ],
-    # ポリシーを保存する時にTailscale側で評価されるテストです。
-    # 失敗すると保存が拒否されて`terraform apply`も失敗するので、
-    # grantのリグレッションをapplyの時点で検出できます。
+    # Tailscale側で評価されるテストです。
+    # プロバイダはplanの時にポリシーを検証APIへ送り、そこでテストも評価されるので、
+    # grantのリグレッションは`terraform plan`の時点でエラーとして検出できます。
     #
     # srcにはautogroupを書けないので、
     # autogroup:memberの代表としてユーザのメールアドレスを使い、
@@ -170,19 +109,11 @@ resource "tailscale_acl" "this" {
       # sshはユーザ端末からもServiceホストからも、
       # 全てのServiceホストとユーザ端末へ到達できるべきです。
       # 他のホストとの連携が崩れた時にどこからでも入って直せる経路を固定します。
-      # `local.tags_without_self_grant`のタグは自分自身への到達をgrantで許可していないため、
-      # そのタグがsrcの時だけ自分自身を宛先から外します。
       [
         for src in local.tailnet_test_sources : {
-          src   = src
-          proto = "tcp"
-          accept = concat(
-            ["${local.email}:22"],
-            [
-              for tag in local.service_host_tags : "${tag}:22"
-              if !(tag == src && contains(local.tags_without_self_grant, tag))
-            ],
-          )
+          src    = src
+          proto  = "tcp"
+          accept = [for dst in local.tailnet_test_sources : "${dst}:22"]
         }
       ],
     ),

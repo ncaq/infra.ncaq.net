@@ -11,7 +11,6 @@ locals {
     # 他のパスはfaviconとトップページを返す静的なファイルだけ。
     # ブラウザで動くMCPクライアントのCORSのpreflightのためにOPTIONSも通す。
     firewall_unexpected_request = "not http.request.method in {\"GET\" \"HEAD\" \"POST\" \"DELETE\" \"OPTIONS\"} or (http.request.method in {\"POST\" \"DELETE\"} and not starts_with(http.request.uri.path, \"/mcp\"))"
-    firewall_custom_rules       = []
     cache_rules                 = []
     rate_limit_rules = [
       # 裏側が小さいので、雑な大量リクエストで簡単に詰まる。
@@ -23,7 +22,6 @@ locals {
         description = "mcp-nixos.ncaq.net flood protection"
         expression  = null
         action      = "block"
-        enabled     = true
         ratelimit = {
           # Freeプランで指定可能な特性はこの組み合わせのみ。
           # cf.colo.idはデータセンター毎にカウンタを持つためのもので、expressionには使わない。

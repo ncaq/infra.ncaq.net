@@ -68,7 +68,6 @@ locals {
   seminar_niks3_public = {
     # POSTのAPIは全て書き込みの権限が要るので、`Authorization`の無いPOSTは正規の利用では来ない。
     firewall_unexpected_request = "${local.seminar_niks3_unexpected_request} or (http.request.method eq \"POST\" and not ${local.seminar_niks3_has_authorization})"
-    firewall_custom_rules       = []
     cache_rules = [
       # NARは、
       # 匿名で読めてファイルハッシュが名前なので内容が変わらない。
@@ -98,7 +97,6 @@ locals {
             ]
           }
         }
-        enabled = true
       },
     ]
     rate_limit_rules = []
@@ -109,7 +107,6 @@ locals {
     # `Authorization`の無いリクエストは公開の情報を読むGETとHEADだけを通す。
     # 書き込みのPOSTもこれで`Authorization`を要求する。
     firewall_unexpected_request = "${local.seminar_niks3_unexpected_request} or (not ${local.seminar_niks3_has_authorization} and not (http.request.method in {\"GET\" \"HEAD\"} and http.request.uri.path in {${join(" ", [for path in local.seminar_niks3_private_anonymous_paths : "\"${path}\""])}}))"
-    firewall_custom_rules       = []
     cache_rules = [
       # privateリポジトリの成果物を認証付きで配るので、
       # エッジのキャッシュに載せない。
@@ -126,7 +123,6 @@ locals {
         action_parameters = {
           cache = false
         }
-        enabled = true
       },
     ]
     rate_limit_rules = []

@@ -45,12 +45,16 @@
             programs = {
               actionlint.enable = true;
               deadnix.enable = true;
-              hclfmt.enable = true;
               nixfmt.enable = true;
               prettier.enable = true;
               shellcheck.enable = true;
               shfmt.enable = true;
-              statix.enable = true;
+              statix = {
+                enable = true;
+                # treefmt-nixは自分で作った設定を渡すので、
+                # 手で`statix check`を実行した時と同じ`statix.toml`の設定を読ませる。
+                disabled-lints = (pkgs.lib.importTOML ./statix.toml).disabled;
+              };
               terraform.enable = true;
               typos = {
                 enable = true;
