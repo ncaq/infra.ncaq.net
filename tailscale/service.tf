@@ -35,7 +35,7 @@ locals {
   # grantは全てこの集合から許可し、端末同士のIPアクセスのdstにも使うので、
   # タグを増やした時にgrantごとに書き漏らさないよう1箇所にまとめます。
   tailnet_all_sources = concat(["autogroup:member"], local.service_host_tags)
-  # testsのsrcに使う集合です。
+  # testsのsrcと、sshのtestsの宛先に使う集合です。
   # testsのsrcにはautogroupを書けないため、
   # autogroup:memberの代表としてユーザのメールアドレスを使います。
   tailnet_test_sources = concat([local.email], local.service_host_tags)
