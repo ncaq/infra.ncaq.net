@@ -94,16 +94,11 @@ resource "cloudflare_ruleset" "firewall_managed" {
   ]
 }
 
+# 書いていない変換は無効にする。
+# ダッシュボードで有効にされればplanに差分が出て、applyでプロバイダが無効に戻す。
+# 属性ごと省略するとこの扱いにならないので、空のリストを書く。
 resource "cloudflare_managed_transforms" "ncaq_net" {
-  zone_id = cloudflare_zone.ncaq_net.id
-  managed_request_headers = [
-    { id = "add_client_certificate_headers", enabled = false },
-    { id = "add_visitor_location_headers", enabled = false },
-    { id = "remove_visitor_ip_headers", enabled = false },
-    { id = "add_waf_credential_check_status_header", enabled = false },
-  ]
-  managed_response_headers = [
-    { id = "remove_x-powered-by_header", enabled = false },
-    { id = "add_security_headers", enabled = false },
-  ]
+  zone_id                  = cloudflare_zone.ncaq_net.id
+  managed_request_headers  = []
+  managed_response_headers = []
 }
