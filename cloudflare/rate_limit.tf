@@ -7,7 +7,7 @@
 # `seminar_<サービス名>.tf`の`rate_limit_rules`に書けば、
 # `seminar.tf`が集めてここへ渡す。
 # Pagesのような他のホストなら、
-# `security.tf`のように`rules`を`concat`にして並べる。
+# `cache_rules.tf`のように`rules`を`concat`にして並べる。
 resource "cloudflare_ruleset" "rate_limit" {
   zone_id     = cloudflare_zone.ncaq_net.id
   name        = "rate limit"

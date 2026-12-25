@@ -8,7 +8,6 @@ locals {
   seminar_forgejo = {
     # gitのsmart HTTP、LFS、API、パッケージレジストリがGETとPOST以外のメソッドも使う。
     firewall_unexpected_request = "not http.request.method in {\"GET\" \"HEAD\" \"POST\" \"PUT\" \"PATCH\" \"DELETE\" \"OPTIONS\"}"
-    firewall_custom_rules       = []
     cache_rules                 = []
     rate_limit_rules            = []
   }

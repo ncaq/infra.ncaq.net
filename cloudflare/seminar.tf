@@ -30,8 +30,6 @@ locals {
   #   当てはまるものを`security.tf`のWAFのカスタムルールで拒否する。
   #   オリジンが自分で拒否するものでも、
   #   オリジンの実装の不備や設定の変更に頼らずにエッジで落とす多層防御として書く。
-  # - `firewall_custom_rules`:
-  #   `firewall_unexpected_request`に収まらない、そのサービス専用のWAFのカスタムルール。
   # - `cache_rules`: `cache_rules.tf`のCache Rule。
   # - `rate_limit_rules`: `rate_limit.tf`のレート制限ルール。
   #
@@ -58,20 +56,13 @@ locals {
     name => "starts_with(lower(http.host), \"${record.name}\")"
   }
 
-  # 各サービスのルールの式に、そのホスト宛てかどうかの判定を付けたもの。
-  seminar_tunnel_firewall_custom_rules = flatten([
-    for name, service in local.seminar_tunnel_services : [
-      for rule in service.firewall_custom_rules : merge(rule, {
-        expression = rule.expression == null ? "(${local.seminar_tunnel_host_expression[name]})" : "(${local.seminar_tunnel_host_expression[name]} and (${rule.expression}))"
-      })
-    ]
-  ])
   # Freeプランではカスタムルールがゾーン全体で5つまでなので、
   # ホストごとにルールを分けずに1つのルールの式へまとめる。
   seminar_tunnel_firewall_unexpected_request_expression = join(" or ", [
     for name, service in local.seminar_tunnel_services :
     "(${local.seminar_tunnel_host_expression[name]} and (${service.firewall_unexpected_request}))"
   ])
+  # 各サービスのルールの式に、そのホスト宛てかどうかの判定を付けたもの。
   seminar_tunnel_cache_rules = flatten([
     for name, service in local.seminar_tunnel_services : [
       for rule in service.cache_rules : merge(rule, {

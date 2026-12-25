@@ -28,7 +28,6 @@ locals {
     # ヘッダが切り詰められていると`Authorization`の有無を確かめられないが、
     # そのリクエストは`security.tf`の`suspicious_headers`が先に拒否している。
     firewall_unexpected_request = "not (http.request.method eq \"PUT\" and any(http.request.uri.args.names[*] eq \"X-Amz-Signature\") and not any(lower(http.request.headers.names[*])[*] eq \"authorization\") and ${local.seminar_garage_presigned_bucket_expression})"
-    firewall_custom_rules       = []
     cache_rules                 = []
     rate_limit_rules            = []
   }
