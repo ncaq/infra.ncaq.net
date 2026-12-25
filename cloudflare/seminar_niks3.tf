@@ -98,7 +98,6 @@ locals {
             ]
           }
         }
-        enabled = true
       },
     ]
     rate_limit_rules = []
@@ -126,7 +125,6 @@ locals {
         action_parameters = {
           cache = false
         }
-        enabled = true
       },
     ]
     rate_limit_rules = []

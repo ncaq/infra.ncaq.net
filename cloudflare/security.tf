@@ -8,7 +8,6 @@ resource "cloudflare_bot_management" "ncaq_net" {
   crawler_protection      = "disabled"
   enable_js               = false
   fight_mode              = false
-  is_robots_txt_managed   = false
 }
 
 # Forgejoにログインフォームがあるので、
@@ -48,14 +47,12 @@ resource "cloudflare_ruleset" "firewall_custom" {
         description = "Authorizationが2つ以上あるリクエストとヘッダが切り詰められたリクエストを拒否する"
         expression  = "(http.request.headers.truncated or len(http.request.headers[\"authorization\"]) > 1)"
         action      = "block"
-        enabled     = true
       },
       {
         ref         = "leaked_password"
         description = "漏洩済みのパスワードでの認証にはチャレンジを出す"
         expression  = "(cf.waf.credential_check.password_leaked)"
         action      = "managed_challenge"
-        enabled     = true
       },
     ],
     local.seminar_tunnel_firewall_custom_rules,
@@ -65,7 +62,6 @@ resource "cloudflare_ruleset" "firewall_custom" {
         description = "Tunnelで公開しているサービスへの正規の利用では送られてこないリクエストを拒否する"
         expression  = local.seminar_tunnel_firewall_unexpected_request_expression
         action      = "block"
-        enabled     = true
       },
     ],
   )
@@ -99,7 +95,6 @@ resource "cloudflare_ruleset" "firewall_managed" {
       action_parameters = {
         id = "77454fe2d30c4220b5701f6fdfb893ba"
       }
-      enabled = true
     },
   ]
 }

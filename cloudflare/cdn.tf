@@ -17,10 +17,9 @@
 # 中身はリポジトリから作り直せるので、`terraform_state.tf`のバケットと違って削除は禁止しない。
 # 空でないバケットはR2が削除を拒否する。
 resource "cloudflare_r2_bucket" "cdn" {
-  account_id    = cloudflare_account.ncaq.id
-  name          = "cdn-ncaq-net"
-  location      = "apac"
-  storage_class = "Standard"
+  account_id = cloudflare_account.ncaq.id
+  name       = "cdn-ncaq-net"
+  location   = "apac"
 }
 
 # カスタムドメインを付けるとCloudflareがDNSのレコードを自動で作る。
@@ -52,7 +51,6 @@ locals {
       action_parameters = {
         cache = true
       }
-      enabled = true
     },
   ]
 
@@ -109,7 +107,6 @@ resource "cloudflare_ruleset" "redirect" {
           preserve_query_string = false
         }
       }
-      enabled = true
     }
   ]
 

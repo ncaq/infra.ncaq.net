@@ -23,7 +23,6 @@ locals {
         description = "mcp-nixos.ncaq.net flood protection"
         expression  = null
         action      = "block"
-        enabled     = true
         ratelimit = {
           # Freeプランで指定可能な特性はこの組み合わせのみ。
           # cf.colo.idはデータセンター毎にカウンタを持つためのもので、expressionには使わない。

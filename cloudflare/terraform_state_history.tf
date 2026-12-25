@@ -35,8 +35,7 @@ locals {
 # 型の誤りがあればplanが止まる。
 # flakeはgitが追跡していないファイルを読まないので、ソースのファイルを足したら`git add`する。
 data "external" "terraform_state_history_worker" {
-  program     = ["nix", "run", "--accept-flake-config", ".#terraform-state-history-worker-external"]
-  working_dir = path.root
+  program = ["nix", "run", "--accept-flake-config", ".#terraform-state-history-worker-external"]
 }
 
 resource "cloudflare_queue" "terraform_state_history" {
@@ -72,8 +71,7 @@ resource "cloudflare_worker" "terraform_state_history" {
   name       = "terraform-state-history"
 
   subdomain = {
-    enabled          = false
-    previews_enabled = false
+    enabled = false
   }
 
   # 履歴に写せなかったことに気付けるようにログを残す。

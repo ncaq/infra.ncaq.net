@@ -133,9 +133,10 @@ resource "cloudflare_ai_search_instance" "search_for_agents" {
   # Gatewayの`id`を変えるとこのインスタンスの更新もplanに出る。
   ai_gateway_id = cloudflare_ai_gateway.default.id
 
-  # 既定値のままの属性は基本的に書かない。
-  # `source_params`と`indexing_options`は既定値のままだが、
-  # 省略すると中身の変わらない更新がplanに出て紐付けを消すので書いている。
+  # プロバイダの既定値と同じ属性は書かない。
+  # `source_params`と`indexing_options`の中には、
+  # Search for Agentsがインスタンスを作った時の値のうち、プロバイダの既定値と違うものがある。
+  # 省略すると更新がplanに出て、applyすると紐付けが消えるので書いている。
   source_params = {
     web_crawler = {
       parse_type = "discover"
@@ -147,8 +148,7 @@ resource "cloudflare_ai_search_instance" "search_for_agents" {
   }
 
   indexing_options = {
-    keyword_tokenizer = "porter"
-    use_ocr           = true
+    use_ocr = true
   }
 
   reranking = true
