@@ -33,13 +33,3 @@ resource "cloudflare_notification_policy" "dos_attack_l7" {
     email = [{ id = local.notification_email }]
   }
 }
-
-resource "cloudflare_notification_policy" "web_analytics_metrics_update" {
-  account_id  = cloudflare_account.ncaq.id
-  name        = "Default Web Analytics Metrics Update"
-  description = "Default Web Analytics Metrics Update"
-  alert_type  = "web_analytics_metrics_update"
-  mechanisms = {
-    email = [{ id = local.notification_email }]
-  }
-}
