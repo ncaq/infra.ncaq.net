@@ -10,7 +10,6 @@
 # Mackerel側が作るグループなので、
 # プロバイダはcreateで既存のグループを更新し、destroyでは何もしない。
 resource "mackerel_default_notification_group" "default" {
-  notification_level           = "all"
   child_notification_group_ids = []
   child_channel_ids            = [mackerel_channel.slack.id]
 }

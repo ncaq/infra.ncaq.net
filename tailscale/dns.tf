@@ -1,6 +1,4 @@
 resource "tailscale_dns_configuration" "this" {
-  # ホストにTailscaleのDNS経由で接続できます。
-  magic_dns = true
   # システムのDNS設定は上書きしません。
   # 上書きするとsystemd-resolvedが全ての問い合わせをTailscaleのリゾルバへ流し、
   # そのリンクではDNSSECの検証が無効になるので、
