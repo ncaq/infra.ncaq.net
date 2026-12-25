@@ -45,7 +45,6 @@
             programs = {
               actionlint.enable = true;
               deadnix.enable = true;
-              hclfmt.enable = true;
               nixfmt.enable = true;
               prettier.enable = true;
               shellcheck.enable = true;
