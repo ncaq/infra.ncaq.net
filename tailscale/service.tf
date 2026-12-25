@@ -30,14 +30,9 @@ locals {
     "tag:server",
     "tag:comfyui",
   ], local.ollama_tags)
-  # Serviceホストのタグのうち、grantで自分自身のタグへの到達を許可していないものです。
-  # `tag:server`と`tag:comfyui`のgrantはdstに自分のタグを含めていません。
-  # Ollamaのタグはsrcとdstの両方に`local.ollama_tags`を使うため、自分自身へも到達できます。
-  # testsで自分自身への到達を期待から外す時にこの集合を使います。
-  tags_without_self_grant = ["tag:server", "tag:comfyui"]
-  # tailnet内の全ての端末を表すsrcの集合です。
+  # tailnet内の全ての端末を表す集合です。
   # ユーザ所有の端末に加えて、Serviceホストの各タグを含めます。
-  # Serviceや内部アドレスへのgrantは全てこの集合から許可するので、
+  # grantは全てこの集合から許可し、端末同士のIPアクセスのdstにも使うので、
   # タグを増やした時にgrantごとに書き漏らさないよう1箇所にまとめます。
   tailnet_all_sources = concat(["autogroup:member"], local.service_host_tags)
   # testsのsrcに使う集合です。
@@ -45,10 +40,10 @@ locals {
   # autogroup:memberの代表としてユーザのメールアドレスを使います。
   tailnet_test_sources = concat([local.email], local.service_host_tags)
   # tailnetに定義している全てのServiceです。
-  # testsでServiceが80と443以外を閉じていることを一括で確認するために使います。
+  # Serviceへのgrantと、Serviceが80と443以外を閉じていることを確かめるtestsに使います。
   # Terraformは「全てのService」を列挙していることを保証しないので、
   # `tailscale_service`を追加した時はここにも足してください。
-  # 漏れるとそのServiceだけtestsの対象から外れ、黙って網羅性が落ちます。
+  # 漏れるとそのServiceへのgrantが無くなり、繋がらないことで気付けます。
   all_services = concat(
     [
       tailscale_service.comfyui.name,
