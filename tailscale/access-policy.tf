@@ -1,14 +1,9 @@
 resource "tailscale_acl" "this" {
   acl = jsonencode({
-    tagOwners = merge({
-      # Terraformで使用するOAuthクライアントにはtag:serverが設定されているため、
-      # そのクライアントからServiceホスト用タグを付与できるようにします。
-      # クライアントの作り方はREADMEを参照してください。
-      "tag:server"  = ["autogroup:admin", "tag:server"],
-      "tag:comfyui" = ["autogroup:admin", "tag:server"],
-      },
-      { for tag in local.ollama_tags : tag => ["autogroup:admin", "tag:server"] }
-    ),
+    # Terraformで使用するOAuthクライアントにはtag:serverが設定されているため、
+    # そのクライアントからServiceホスト用タグを付与できるようにします。
+    # クライアントの作り方はREADMEを参照してください。
+    tagOwners = { for tag in local.service_host_tags : tag => ["autogroup:admin", "tag:server"] },
     # 以下の4つのgrantで、tailnet内の端末同士は方向を問わず全ポートで到達できます。
     # 例外は`tag:server`と`tag:comfyui`から自分自身のタグへの到達で、
     # これだけはdstに含めていません。
