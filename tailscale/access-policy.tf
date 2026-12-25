@@ -22,7 +22,7 @@ resource "tailscale_acl" "this" {
     #
     # 代わりに下のtestsで、Serviceと内部アドレスが必要なポート以外を閉じていることと、
     # ユーザ端末とServiceホストの間でsshが双方向に通ることを固定して、
-    # 意図しない変更をapplyの時点で検出します。
+    # 意図しない変更をplanの時点で検出します。
     grants = [
       # タグを付与すると端末はautogroup:memberから外れるため、
       # タグ付与前のautogroup:memberと同じIPアクセスを維持します。
@@ -122,9 +122,9 @@ resource "tailscale_acl" "this" {
         ip  = ["tcp:443"],
       },
     ],
-    # ポリシーを保存する時にTailscale側で評価されるテストです。
-    # 失敗すると保存が拒否されて`terraform apply`も失敗するので、
-    # grantのリグレッションをapplyの時点で検出できます。
+    # Tailscale側で評価されるテストです。
+    # プロバイダはplanの時にポリシーを検証APIへ送り、そこでテストも評価されるので、
+    # grantのリグレッションは`terraform plan`の時点でエラーとして検出できます。
     #
     # srcにはautogroupを書けないので、
     # autogroup:memberの代表としてユーザのメールアドレスを使い、

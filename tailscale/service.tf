@@ -1,6 +1,6 @@
 locals {
   # ServiceがHTTPSに加えてHTTPも受け付けるようにします。
-  # 80番はdotfilesの`lib/tailscale-serve.nix`のCaddyへ繋がり、
+  # 80番はdotfilesの`nixos/core/tailscale-serve.nix`のCaddyへ繋がり、
   # HTTPSへリダイレクトを返すだけで中身は何も出しません。
   # 閉じたままだと`http://`で飛んできた時にTCP接続ごと拒否されて、
   # URL補完から辿り着けません。

@@ -117,7 +117,7 @@ resource "cloudflare_dns_record" "ai_search_public_endpoint" {
 #
 # PATCHはnamespaceの移動専用なので使えない。
 # 書き戻した後は、以下でインスタンスが引けることを確かめる。
-# GET /accounts/<ACCOUNT_ID>/ai-search/instances?hostname=ncaq.net
+# GET /accounts/<ACCOUNT_ID>/ai-search/namespaces/default/instances?hostname=ncaq.net
 resource "cloudflare_ai_search_instance" "search_for_agents" {
   account_id = cloudflare_account.ncaq.id
   # namespaceの`instances_allowed`がこのインスタンスを参照するので、

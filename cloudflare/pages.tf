@@ -32,7 +32,8 @@ resource "cloudflare_dns_record" "root" {
 # MTA-STS(RFC 8461)のポリシーを配るホスト。
 # ポリシーの取得先は`https://mta-sts.ncaq.net/.well-known/mta-sts.txt`に固定されていて、
 # 送信側はリダイレクトを追わないので、apexとは別のホスト名が要る。
-# ポリシーはWKDと同じくncaq.netリポジトリの`public/.well-known/`から配るので、
+# ポリシーはncaq.netリポジトリの`public/.well-known/mta-sts.txt`にあり、
+# WKDと同じくこのプロジェクトの`/.well-known/`から配るので、
 # 新しいプロジェクトは作らずに同じプロジェクトへドメインを足している。
 # `_redirects`は`/.well-known/*`を200で返すので、このホストでもポリシーはそのまま返る。
 resource "cloudflare_pages_domain" "ncaq_net_mta_sts" {

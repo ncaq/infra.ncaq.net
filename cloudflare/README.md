@@ -11,16 +11,23 @@
 ゾーンとアカウントのIDは変数で渡さず、
 `cloudflare_zone`と`cloudflare_account`のリソースから参照します。
 
-## Tunnelの認証情報の転送
+## Tunnelの認証情報
 
-リポジトリのルートで以下を実行して、
-seminarのCloudflare Tunnelの認証情報ファイルを出力します。
+seminarのcloudflaredは、
+Tunnelの認証情報を[dotfiles](https://github.com/ncaq/dotfiles)の`secrets/cloudflare.yaml`の`tunnel_credentials`キーから、
+sops-nixで読み込みます。
+設定は[nixos/host/seminar/cloudflare-tunnel.nix](https://github.com/ncaq/dotfiles/blob/master/nixos/host/seminar/cloudflare-tunnel.nix)にあります。
+
+Tunnelを作り直した時は、
+リポジトリのルートで以下を実行して認証情報を出力します。
+平文のファイルには書き出しません。
 
 ```zsh
-terraform output -raw tunnel_seminar_credentials|tee tunnel-seminar.json
+terraform output -raw tunnel_seminar_credentials
 ```
 
-適切なサーバに転送してください。
+dotfilesで`sops secrets/cloudflare.yaml`を開き、
+出力を`tunnel_credentials`キーの値に入れます。
 
 ## stateの履歴を残すWorker
 
