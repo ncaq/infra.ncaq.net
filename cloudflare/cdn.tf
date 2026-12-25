@@ -30,8 +30,10 @@ resource "cloudflare_r2_custom_domain" "cdn" {
   zone_id     = cloudflare_zone.ncaq_net.id
   domain      = "cdn.ncaq.net"
   enabled     = true
-  # ゾーンの`min_tls_version`に揃える。
-  min_tls = "1.2"
+  # ゾーンの`min_tls_version`はR2のカスタムドメインには効かず、
+  # 書かないと1.0になるので、ゾーンと同じ値を設定する。
+  # https://developers.cloudflare.com/ssl/edge-certificates/additional-options/minimum-tls/
+  min_tls = local.zone_settings.min_tls_version
 }
 
 locals {
