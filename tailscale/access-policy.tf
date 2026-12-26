@@ -30,11 +30,16 @@ resource "tailscale_acl" "this" {
       # HTTPの80番はHTTPSへリダイレクトを返すだけです。
       #
       # 接続元はどのServiceでも絞りません。
+      # tailnetの端末はどれも自分の物だからです。
+      # museやynspiseのようなAIエージェントが使う端末も、見落としではなく意図して自分の端末に含めています。
+      # エージェントの端末からOllamaやComfyUIに届くのも意図通りです。
+      #
       # niks3は各ホストのnix-daemonがniks3-privateをsubstituterとして読み、
       # niks3-auto-uploadが書き込みに使うため、全ての種類のホストから到達できる必要があります。
       # 静的なAPIトークンでのpushもここを通ります。
       # stalwart-mcpはメールを読めるServiceですが、
-      # tailnetの端末はどれも自分の物で元からThunderbirdでメールを読めるので、
+      # 自分が直接操作する端末では元からThunderbirdでメールを読めますし、
+      # エージェントの端末も含めて接続にはstalwart-mcpが発行するJWTが要るので、
       # 接続元を絞ってもリスクは減りません。
       {
         src = local.tailnet_all_sources,
