@@ -11,11 +11,12 @@ locals {
   # testsのdenyで検出するために列挙しています。
   # 値はdotfilesの各ホストの`tailscale-serve.nix`と`niks3.nix`と`stalwart-mcp.nix`に揃えます。
   service_backend_ports = {
-    "open-webui"   = 8080
-    comfyui        = 8188
-    niks3          = 5751
-    ollama         = 11434
-    "stalwart-mcp" = 3000
+    "home-assistant" = 8123
+    "open-webui"     = 8080
+    comfyui          = 8188
+    niks3            = 5751
+    ollama           = 11434
+    "stalwart-mcp"   = 3000
   }
   ollama_hosts = toset([
     "bullet",
@@ -47,6 +48,7 @@ locals {
   all_services = concat(
     [
       tailscale_service.comfyui.name,
+      tailscale_service.home_assistant.name,
       tailscale_service.open_webui.name,
       tailscale_service.stalwart_mcp.name,
     ],
@@ -83,6 +85,13 @@ resource "tailscale_service" "ollama" {
 # UIを公開するホストが変わってもここは1つで足ります。
 resource "tailscale_service" "open_webui" {
   name  = "svc:open-webui"
+  ports = local.service_ports
+}
+
+# SwitchBotの機器などを操作するHome Assistantへ安定したMagicDNS名とTailVIPを割り当てます。
+# 公開するのは常時起動のseminarだけなのでService名にホスト名は入れません。
+resource "tailscale_service" "home_assistant" {
+  name  = "svc:home-assistant"
   ports = local.service_ports
 }
 
