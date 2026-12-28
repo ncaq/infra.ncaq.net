@@ -12,25 +12,10 @@ locals {
     # ブラウザで動くMCPクライアントのCORSのpreflightのためにOPTIONSも通す。
     firewall_unexpected_request = "not http.request.method in {\"GET\" \"HEAD\" \"POST\" \"DELETE\" \"OPTIONS\"} or (http.request.method in {\"POST\" \"DELETE\"} and not starts_with(http.request.uri.path, \"/mcp\"))"
     cache_rules                 = []
-    rate_limit_rules = [
-      # 裏側が小さいので、雑な大量リクエストで簡単に詰まる。
-      # MCPクライアントは1セッションでもinitializeとtools/listと複数のtool呼び出しを連続で送り、
-      # 同じNATの裏で複数のエージェントが並行して使うこともあるため、閾値は緩めにしてある。
-      # 正規の利用で10秒に100回を超えることはまず無い一方、floodはこれで十分に止まる。
-      {
-        ref         = "mcp_nixos"
-        description = "mcp-nixos.ncaq.net flood protection"
-        expression  = null
-        action      = "block"
-        ratelimit = {
-          # Freeプランで指定可能な特性はこの組み合わせのみ。
-          # cf.colo.idはデータセンター毎にカウンタを持つためのもので、expressionには使わない。
-          characteristics     = ["cf.colo.id", "ip.src"]
-          period              = 10
-          requests_per_period = 100
-          mitigation_timeout  = 10
-        }
-      },
-    ]
+    # 裏側が小さいので大量のリクエストで詰まるが、
+    # Freeプランで1つだけのルールは`seminar_home_assistant.tf`のログインの保護に使う。
+    # ここが詰まっても失うのは読み取り専用のサーバの応答だけで、
+    # microVMの資源の上限と帯域制限で他のサービスへの影響は抑えられる。
+    rate_limit_rules = []
   }
 }
