@@ -35,7 +35,8 @@ locals {
       # パスワードとワンタイムパスワードの総当たりを抑える。
       # Home Assistantが数える失敗の回数はログインのフローごとで、
       # 新しいフローを作ればいくらでもやり直せる。
-      # 普段のログインは、フローを作る要求も含めて3回ほどで終わる。
+      # 普段のログインは、フローを作る要求も含めて3回ほどで終わるので、
+      # 何度か打ち間違えても届かない回数にする。
       #
       # Home Assistantの側でIPアドレスを拒否する機能は使わない。
       # トークンの無い要求も失敗に数えるので、
@@ -51,7 +52,7 @@ locals {
           # `cf.colo.id`はデータセンター毎にカウンタを持つためのもので、`expression`には使わない。
           characteristics     = ["cf.colo.id", "ip.src"]
           period              = 10
-          requests_per_period = 20
+          requests_per_period = 8
           mitigation_timeout  = 10
         }
       },
