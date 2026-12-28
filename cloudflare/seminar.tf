@@ -36,12 +36,13 @@ locals {
   # ルールの`expression`は、そのホスト宛てのリクエストのうち対象にするものの条件。
   # そのホスト宛ての全てのリクエストを対象にする時は`null`にする。
   seminar_tunnel_services = {
-    forgejo       = local.seminar_forgejo
-    garage        = local.seminar_garage
-    mcp-nixos     = local.seminar_mcp_nixos
-    niks3-private = local.seminar_niks3_private
-    niks3-public  = local.seminar_niks3_public
-    stalwart-mcp  = local.seminar_stalwart_mcp
+    forgejo        = local.seminar_forgejo
+    garage         = local.seminar_garage
+    home-assistant = local.seminar_home_assistant
+    mcp-nixos      = local.seminar_mcp_nixos
+    niks3-private  = local.seminar_niks3_private
+    niks3-public   = local.seminar_niks3_public
+    stalwart-mcp   = local.seminar_stalwart_mcp
   }
 
   # そのホスト宛てのリクエストかどうかの判定。

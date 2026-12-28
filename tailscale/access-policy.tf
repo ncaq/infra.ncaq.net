@@ -130,9 +130,8 @@ resource "tailscale_acl" "this" {
         {
           (tailscale_service.comfyui.name)    = ["tag:comfyui"],
           (tailscale_service.open_webui.name) = ["tag:ollama-${local.open_webui_host}"],
-          # home-assistantとstalwart-mcpを公開するseminarはtag:serverを持ちます。
-          (tailscale_service.home_assistant.name) = ["tag:server"],
-          (tailscale_service.stalwart_mcp.name)   = ["tag:server"],
+          # stalwart-mcpを公開するseminarはtag:serverを持ちます。
+          (tailscale_service.stalwart_mcp.name) = ["tag:server"],
         },
         { for host, service in tailscale_service.ollama : service.name => ["tag:ollama-${host}"] },
         # niks3を公開するseminarもtag:serverを持ちます。
