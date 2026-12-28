@@ -31,6 +31,30 @@ locals {
         }
       },
     ]
-    rate_limit_rules = []
+    rate_limit_rules = [
+      # パスワードとワンタイムパスワードの総当たりを抑える。
+      # Home Assistantが数える失敗の回数はログインのフローごとで、
+      # 新しいフローを作ればいくらでもやり直せる。
+      # 普段のログインは、フローを作る要求も含めて3回ほどで終わる。
+      #
+      # Home Assistantの側でIPアドレスを拒否する機能は使わない。
+      # トークンの無い要求も失敗に数えるので、
+      # Claude.aiの全ての利用者で共有しているアドレスが、他人のせいで拒否されうる。
+      # Claude.aiのサーバはここに繋いでこないので、この制限には巻き込まれない。
+      {
+        ref         = "home_assistant_login"
+        description = "home-assistant.ncaq.netのログインの総当たりを抑える"
+        expression  = "http.request.uri.path contains \"/auth/login_flow\""
+        action      = "block"
+        ratelimit = {
+          # Freeプランで指定可能な特性はこの組み合わせのみ。
+          # `cf.colo.id`はデータセンター毎にカウンタを持つためのもので、`expression`には使わない。
+          characteristics     = ["cf.colo.id", "ip.src"]
+          period              = 10
+          requests_per_period = 20
+          mitigation_timeout  = 10
+        }
+      },
+    ]
   }
 }
