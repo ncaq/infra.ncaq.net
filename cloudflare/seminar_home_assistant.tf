@@ -11,7 +11,11 @@ locals {
   seminar_home_assistant = {
     # Home AssistantのAPIはPATCHを使わない。
     # PUTはwebhookが受け付ける。
-    firewall_unexpected_request = "not http.request.method in {\"GET\" \"HEAD\" \"POST\" \"PUT\" \"DELETE\" \"OPTIONS\"}"
+    #
+    # 初期設定のAPIは、利用者が居ない間は認証無しで最初の管理者を作れる。
+    # Home Assistantの側でも閉じているが、状態を作り直した時に備えてここでも拒否する。
+    # 初期設定が済んでいるかを読むだけのGETは、画面とアプリが使うので通す。
+    firewall_unexpected_request = "not http.request.method in {\"GET\" \"HEAD\" \"POST\" \"PUT\" \"DELETE\" \"OPTIONS\"} or (starts_with(http.request.uri.path, \"/api/onboarding\") and not http.request.method in {\"GET\" \"HEAD\"})"
     cache_rules = [
       # 録画や音声のような認証の要るファイルを、
       # クエリに期限付きの署名を入れたURLで`Authorization`無しに配り、`Cache-Control`は付けない。
