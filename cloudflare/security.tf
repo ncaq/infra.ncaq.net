@@ -10,7 +10,7 @@ resource "cloudflare_bot_management" "ncaq_net" {
   fight_mode              = false
 }
 
-# ForgejoとHome Assistantにログインフォームがあるので、
+# Forgejoにログインフォームがあるので、
 # 漏洩済みの資格情報でのログイン試行を検出する。
 # 検出だけでは何も起きないため、下のカスタムルールでチャレンジを出す。
 resource "cloudflare_leaked_credential_check" "ncaq_net" {
