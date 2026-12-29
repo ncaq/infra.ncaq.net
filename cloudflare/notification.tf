@@ -22,7 +22,7 @@ resource "cloudflare_notification_policy" "passive_origin_monitoring" {
 #
 # 更新が本当に進んでいないことは、配られている証明書の残り日数で検知する。
 # dotfilesの`nixos/host/seminar/mackerel.nix`のチェックが、
-# この通知の対象ではないPagesとR2のカスタムドメインの証明書も含めて見ている。
+# この通知の対象ではないPagesとR2とAI Searchのカスタムドメインの証明書も含めて見ている。
 
 # 緩和はCloudflareが自動で行うが、攻撃を受けたこと自体に気づけるようにする。
 resource "cloudflare_notification_policy" "dos_attack_l7" {
