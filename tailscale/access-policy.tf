@@ -25,7 +25,7 @@ resource "tailscale_acl" "this" {
         dst = concat(local.tailnet_all_sources, ["autogroup:internet"]),
         ip  = ["*"],
       },
-      # tailnet内の全ての端末から全てのServiceへのアクセスを許可します。
+      # tailnet内の全ての端末からHTTPの全てのServiceへのアクセスを許可します。
       # 許可するポートはServiceが公開するポートに揃えます。
       # HTTPの80番はHTTPSへリダイレクトを返すだけです。
       #
@@ -43,8 +43,16 @@ resource "tailscale_acl" "this" {
       # 接続元を絞ってもリスクは減りません。
       {
         src = local.tailnet_all_sources,
-        dst = local.all_services,
+        dst = local.http_services,
         ip  = local.service_ports,
+      },
+      # faster-whisperへも、同じ理由で接続元を絞らずに許可します。
+      # Wyomingプロトコルには認証がありませんが、
+      # 送った音声を文字にして返すだけで、他の端末が送ったものは読めません。
+      {
+        src = local.tailnet_all_sources,
+        dst = [tailscale_service.faster_whisper.name],
+        ip  = tailscale_service.faster_whisper.ports,
       },
       # seminarをexit nodeにしている端末から、
       # seminar上のCaddyがgarageを受けている内部アドレスへの接続を許可します。
@@ -77,7 +85,7 @@ resource "tailscale_acl" "this" {
     # 宛先は`host:port`の形で、IPv6アドレスは`[1:2:3::4]:80`のように角括弧で囲みます。
     # https://tailscale.com/kb/1337/policy-syntax
     tests = concat(
-      # Serviceは80と443だけ開いているべきで、それ以外のポートは閉じているべきです。
+      # HTTPのServiceは80と443だけ開いているべきで、それ以外のポートは閉じているべきです。
       # 閉じていることの代表として、sshの22番と各Serviceのバックエンドのポートを確認します。
       # Serviceホスト自身の22番は下のsshのテストで別に見るため、
       # ここで確認するのはServiceのTailVIP宛てです。
@@ -85,13 +93,22 @@ resource "tailscale_acl" "this" {
         for src in local.tailnet_test_sources : {
           src    = src
           proto  = "tcp"
-          accept = flatten([for svc in local.all_services : ["${svc}:80", "${svc}:443"]])
+          accept = flatten([for svc in local.http_services : ["${svc}:80", "${svc}:443"]])
           deny = flatten([
-            for svc in local.all_services : concat(
+            for svc in local.http_services : concat(
               ["${svc}:22"],
               [for port in values(local.service_backend_ports) : "${svc}:${port}"],
             )
           ])
+        }
+      ],
+      # faster-whisperはWyomingのポートだけ開いているべきです。
+      [
+        for src in local.tailnet_test_sources : {
+          src    = src
+          proto  = "tcp"
+          accept = ["${tailscale_service.faster_whisper.name}:${local.faster_whisper_port}"]
+          deny   = [for port in [22, 80, 443] : "${tailscale_service.faster_whisper.name}:${port}"]
         }
       ],
       # seminarのCaddyの内部アドレスは443だけ開いているべきで、
@@ -132,6 +149,8 @@ resource "tailscale_acl" "this" {
           (tailscale_service.open_webui.name) = ["tag:ollama-${local.open_webui_host}"],
           # stalwart-mcpを公開するseminarはtag:serverを持ちます。
           (tailscale_service.stalwart_mcp.name) = ["tag:server"],
+          # faster-whisperを公開するのもseminarです。
+          (tailscale_service.faster_whisper.name) = ["tag:server"],
         },
         { for host, service in tailscale_service.ollama : service.name => ["tag:ollama-${host}"] },
         # niks3を公開するseminarもtag:serverを持ちます。
