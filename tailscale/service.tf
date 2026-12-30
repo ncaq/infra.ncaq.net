@@ -17,6 +17,10 @@ locals {
     ollama         = 11434
     "stalwart-mcp" = 3000
   }
+  # Wyomingプロトコルの音声認識を受けるポートです。
+  # HTTPではないので`service_ports`を使わず、Serviceがこのポートをそのまま受けます。
+  # 値はdotfilesの`nixos/host/seminar/faster-whisper.nix`の`local.fasterWhisper.port`に揃えます。
+  faster_whisper_port = 10300
   ollama_hosts = toset([
     "bullet",
     "seminar",
@@ -39,12 +43,13 @@ locals {
   # testsのsrcにはautogroupを書けないため、
   # autogroup:memberの代表としてユーザのメールアドレスを使います。
   tailnet_test_sources = concat([local.email], local.service_host_tags)
-  # tailnetに定義している全てのServiceです。
+  # `service_ports`で公開している全てのServiceです。
   # Serviceへのgrantと、Serviceが80と443以外を閉じていることを確かめるtestsに使います。
-  # Terraformは「全てのService」を列挙していることを保証しないので、
-  # `tailscale_service`を追加した時はここにも足してください。
+  # Terraformは全てを列挙していることを保証しないので、
+  # `service_ports`を使う`tailscale_service`を追加した時はここにも足してください。
   # 漏れるとそのServiceへのgrantが無くなり、繋がらないことで気付けます。
-  all_services = concat(
+  # HTTPではないfaster-whisperは公開するポートが違うので含めず、grantとtestsを別に書いています。
+  http_services = concat(
     [
       tailscale_service.comfyui.name,
       tailscale_service.open_webui.name,
@@ -106,4 +111,11 @@ resource "tailscale_service" "niks3" {
 resource "tailscale_service" "stalwart_mcp" {
   name  = "svc:stalwart-mcp"
   ports = local.service_ports
+}
+
+# 音声を文字に起こすfaster-whisperへ、安定したMagicDNS名とTailVIPを割り当てます。
+# 公開するのは常時起動のseminarだけなのでService名にホスト名は入れません。
+resource "tailscale_service" "faster_whisper" {
+  name  = "svc:faster-whisper"
+  ports = ["tcp:${local.faster_whisper_port}"]
 }
