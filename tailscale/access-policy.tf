@@ -147,6 +147,8 @@ resource "tailscale_acl" "this" {
         {
           (tailscale_service.comfyui.name)    = ["tag:comfyui"],
           (tailscale_service.open_webui.name) = ["tag:ollama-${local.open_webui_host}"],
+          # Ollamaを振り分けるCaddyが動くのもseminarです。
+          (tailscale_service.ollama_failover.name) = ["tag:server"],
           # stalwart-mcpを公開するseminarはtag:serverを持ちます。
           (tailscale_service.stalwart_mcp.name) = ["tag:server"],
           # faster-whisperを公開するのもseminarです。
