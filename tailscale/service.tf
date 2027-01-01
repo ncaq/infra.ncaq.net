@@ -90,14 +90,13 @@ resource "tailscale_service" "ollama" {
 # 広告するのはseminarだけで、振り分けは裏のCaddyが行います。
 # bulletとseminarの両方から同じServiceを広告する形にしない理由は、
 # dotfilesの`nixos/host/seminar/ollama-failover.nix`に書いています。
-# IPv6のTailVIPはdotfilesの同じファイルにも書いているので、作り直して変わった時は揃えます。
 resource "tailscale_service" "ollama_failover" {
   name  = "svc:ollama"
   ports = local.service_ports
 }
 
 # Open WebUIへ安定したMagicDNS名とTailVIPを割り当てます。
-# 推論は`svc:ollama`がbulletのOllamaへ優先的に振り分けるため、
+# 推論は`svc:ollama`と同じCaddyがbulletのOllamaへ優先的に振り分けるため、
 # UIを公開するホストが変わってもここは1つで足ります。
 resource "tailscale_service" "open_webui" {
   name  = "svc:open-webui"
