@@ -97,7 +97,7 @@ resource "tailscale_acl" "this" {
           deny = flatten([
             for svc in local.http_services : concat(
               ["${svc}:22"],
-              [for port in values(local.service_backend_ports) : "${svc}:${port}"],
+              [for port in distinct(values(local.service_backend_ports)) : "${svc}:${port}"],
             )
           ])
         }
@@ -151,7 +151,8 @@ resource "tailscale_acl" "this" {
           (tailscale_service.ollama_failover.name) = ["tag:server"],
           # stalwart-mcpを公開するseminarはtag:serverを持ちます。
           (tailscale_service.stalwart_mcp.name) = ["tag:server"],
-          # faster-whisperを公開するのもseminarです。
+          # Irodori-TTSとfaster-whisperを公開するのもseminarです。
+          (tailscale_service.irodori.name)        = ["tag:server"],
           (tailscale_service.faster_whisper.name) = ["tag:server"],
         },
         { for host, service in tailscale_service.ollama : service.name => ["tag:ollama-${host}"] },

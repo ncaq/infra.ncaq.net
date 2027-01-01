@@ -9,9 +9,10 @@ locals {
   # Serviceはこれらを公開せず、80と443だけを受けるべきです。
   # `service_ports`やgrantの`ip`にバックエンドのポートをうっかり足した時に、
   # testsのdenyで検出するために列挙しています。
-  # 値はdotfilesの各ホストの`tailscale-serve.nix`と`niks3.nix`と`ollama-failover.nix`と`stalwart-mcp.nix`に揃えます。
+  # 値はdotfilesの各ホストの`tailscale-serve.nix`と`irodori.nix`と`niks3.nix`と`ollama-failover.nix`と`stalwart-mcp.nix`に揃えます。
   service_backend_ports = {
     "open-webui" = 8080
+    irodori      = 8080
     comfyui      = 8188
     niks3        = 5751
     ollama       = 11434
@@ -54,6 +55,7 @@ locals {
   http_services = concat(
     [
       tailscale_service.comfyui.name,
+      tailscale_service.irodori.name,
       tailscale_service.ollama_failover.name,
       tailscale_service.open_webui.name,
       tailscale_service.stalwart_mcp.name,
@@ -122,6 +124,13 @@ resource "tailscale_service" "niks3" {
 # Claude.aiのコネクタのためにCloudflare Tunnel経由の`stalwart-mcp.ncaq.net`でインターネットにも公開しています(`cloudflare/seminar_stalwart_mcp.tf`)。
 resource "tailscale_service" "stalwart_mcp" {
   name  = "svc:stalwart-mcp"
+  ports = local.service_ports
+}
+
+# 文章を日本語の音声にするIrodori-TTSへ、安定したMagicDNS名とTailVIPを割り当てます。
+# 公開するのは常時起動のseminarだけなのでService名にホスト名は入れません。
+resource "tailscale_service" "irodori" {
+  name  = "svc:irodori"
   ports = local.service_ports
 }
 
