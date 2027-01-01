@@ -9,13 +9,15 @@ locals {
   # Serviceはこれらを公開せず、80と443だけを受けるべきです。
   # `service_ports`やgrantの`ip`にバックエンドのポートをうっかり足した時に、
   # testsのdenyで検出するために列挙しています。
-  # 値はdotfilesの各ホストの`tailscale-serve.nix`と`niks3.nix`と`stalwart-mcp.nix`に揃えます。
+  # 値はdotfilesの各ホストの`tailscale-serve.nix`と`niks3.nix`と`ollama-failover.nix`と`stalwart-mcp.nix`に揃えます。
   service_backend_ports = {
-    "open-webui"   = 8080
-    comfyui        = 8188
-    niks3          = 5751
-    ollama         = 11434
-    "stalwart-mcp" = 3000
+    "open-webui" = 8080
+    comfyui      = 8188
+    niks3        = 5751
+    ollama       = 11434
+    # bulletとseminarのOllamaへ振り分けるCaddyです。
+    "ollama-failover" = 11435
+    "stalwart-mcp"    = 3000
   }
   # Wyomingプロトコルの音声認識を受けるポートです。
   # HTTPではないので`service_ports`を使わず、Serviceがこのポートをそのまま受けます。
@@ -52,6 +54,7 @@ locals {
   http_services = concat(
     [
       tailscale_service.comfyui.name,
+      tailscale_service.ollama_failover.name,
       tailscale_service.open_webui.name,
       tailscale_service.stalwart_mcp.name,
     ],
@@ -83,8 +86,17 @@ resource "tailscale_service" "ollama" {
   ports = local.service_ports
 }
 
+# bulletを優先して、繋がらなければseminarへ回すOllamaへ、安定したMagicDNS名とTailVIPを割り当てます。
+# 広告するのはseminarだけで、振り分けは裏のCaddyが行います。
+# bulletとseminarの両方から同じServiceを広告する形にしない理由は、
+# dotfilesの`nixos/host/seminar/ollama-failover.nix`に書いています。
+resource "tailscale_service" "ollama_failover" {
+  name  = "svc:ollama"
+  ports = local.service_ports
+}
+
 # Open WebUIへ安定したMagicDNS名とTailVIPを割り当てます。
-# 推論はOpen WebUI側でbulletのOllamaへ優先的に振り分けるため、
+# 推論は`svc:ollama`と同じCaddyがbulletのOllamaへ優先的に振り分けるため、
 # UIを公開するホストが変わってもここは1つで足ります。
 resource "tailscale_service" "open_webui" {
   name  = "svc:open-webui"
